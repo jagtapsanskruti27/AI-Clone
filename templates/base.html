@@ -1,0 +1,418 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+            AI Clone
+        {% endblock %}
+    </title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<nav class="navbar navbar-expand-lg main-navbar">
+
+    <div class="container-fluid">
+
+        <!-- Mobile Sidebar Button -->
+
+        <button
+            class="btn sidebar-toggle d-lg-none"
+            type="button"
+            id="sidebarToggle"
+        >
+            <i class="bi bi-list"></i>
+        </button>
+
+
+        <!-- Brand -->
+
+        <a class="navbar-brand brand-logo" href="{% url 'dashboard' %}">
+
+            <span class="brand-icon">
+                <i class="bi bi-stars"></i>
+            </span>
+
+            <span>
+                AI Clone
+            </span>
+
+        </a>
+
+
+        <!-- Search -->
+
+        <div class="navbar-search d-none d-md-flex">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="text"
+                placeholder="Search..."
+                id="navbarSearch"
+            >
+
+        </div>
+
+
+        <!-- Right Navbar -->
+
+        <div class="navbar-actions">
+
+            <!-- Notification -->
+
+            <button
+                class="nav-icon-btn"
+                title="Notifications"
+            >
+                <i class="bi bi-bell"></i>
+
+                <span class="notification-dot"></span>
+
+            </button>
+
+
+            <!-- User -->
+
+            <a
+                href="{% url 'profile' %}"
+                class="user-menu"
+            >
+
+                <div class="user-avatar">
+
+                    {{ request.user.username|first|upper }}
+
+                </div>
+
+                <div class="user-info d-none d-md-block">
+
+                    <span class="user-name">
+                        {{ request.user.username }}
+                    </span>
+
+                    <span class="user-role">
+                        User
+                    </span>
+
+                </div>
+
+                <i class="bi bi-chevron-down user-arrow d-none d-md-block"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- =========================
+     MAIN APPLICATION
+========================= -->
+
+<div class="app-container">
+
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-content">
+
+
+            <!-- New Chat -->
+
+            <a
+                href="#"
+                class="sidebar-link new-chat"
+            >
+
+                <i class="bi bi-plus-lg"></i>
+
+                <span>
+                    New Chat
+                </span>
+
+            </a>
+
+
+            <!-- Main Section -->
+
+            <div class="sidebar-section">
+
+                <div class="sidebar-title">
+                    Main
+                </div>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link active"
+                >
+
+                    <i class="bi bi-chat-dots"></i>
+
+                    <span>
+                        Chat
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-clock-history"></i>
+
+                    <span>
+                        Chat History
+                    </span>
+
+                </a>
+
+            </div>
+
+
+            <!-- AI Section -->
+
+            <div class="sidebar-section">
+
+                <div class="sidebar-title">
+                    AI Features
+                </div>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-person-gear"></i>
+
+                    <span>
+                        AI Personality
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-memory"></i>
+
+                    <span>
+                        Memory
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-file-earmark-text"></i>
+
+                    <span>
+                        Documents
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-tools"></i>
+
+                    <span>
+                        AI Tools
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-mic"></i>
+
+                    <span>
+                        Voice Assistant
+                    </span>
+
+                </a>
+
+            </div>
+
+
+            <!-- Account Section -->
+
+            <div class="sidebar-section">
+
+                <div class="sidebar-title">
+                    Account
+                </div>
+
+
+                <a
+                    href="{% url 'profile' %}"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-person-circle"></i>
+
+                    <span>
+                        Profile
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-bar-chart"></i>
+
+                    <span>
+                        Analytics
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="sidebar-link"
+                >
+
+                    <i class="bi bi-gear"></i>
+
+                    <span>
+                        Settings
+                    </span>
+
+                </a>
+
+            </div>
+
+
+            <!-- Sidebar Bottom -->
+
+            <div class="sidebar-bottom">
+
+                <a
+                    href="{% url 'logout' %}"
+                    class="sidebar-link logout-link"
+                >
+
+                    <i class="bi bi-box-arrow-right"></i>
+
+                    <span>
+                        Logout
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <main class="main-content">
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div
+                    class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                    role="alert"
+                >
+
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                    ></button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+</div>
+
+
+<!-- Bootstrap JavaScript -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- Custom JavaScript -->
+
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

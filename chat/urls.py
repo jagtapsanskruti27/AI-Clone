@@ -1,0 +1,30 @@
+from django.urls import path
+
+from . import views
+
+
+urlpatterns = [
+    path(
+        "conversations/",
+        views.conversation_list_create,
+        name="conversation-list-create"
+    ),
+
+    path(
+        "conversations/<int:conversation_id>/messages/",
+        views.conversation_messages,
+        name="conversation-messages"
+    ),
+
+    path(
+        "conversations/<int:conversation_id>/messages/send/",
+        views.send_message,
+        name="send-message"
+    ),
+
+    path(
+        "conversations/<int:conversation_id>/delete/",
+        views.delete_conversation,
+        name="delete-conversation"
+    ),
+]

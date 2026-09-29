@@ -1,0 +1,140 @@
+from django.shortcuts import render
+
+# Create your views here.
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+from .models import Conversation, Message
+from .serializers import ConversationSerializer, MessageSerializer
+
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def conversation_list_create(request):
+
+    if request.method == "GET":
+        print("API USER:", request.user, flush=True)
+        print("USER ID:", request.user.id, flush=True)
+        print("AUTHENTICATED:", request.user.is_authenticated, flush=True)
+
+        conversations = Conversation.objects.filter(
+            user=request.user
+        ).order_by("-updated_at")
+
+        print("CONVERSATION COUNT:", conversations.count(), flush=True)
+
+        serializer = ConversationSerializer(
+            conversations,
+            many=True
+        )
+
+        return Response(serializer.data)
+
+    if request.method == "POST":
+        title = request.data.get(
+            "title",
+            "New Conversation"
+        )
+
+        conversation = Conversation.objects.create(
+            user=request.user,
+            title=title
+        )
+
+        serializer = ConversationSerializer(conversation)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def conversation_messages(request, conversation_id):
+
+    try:
+        conversation = Conversation.objects.get(
+            id=conversation_id,
+            user=request.user
+        )
+    except Conversation.DoesNotExist:
+        return Response(
+            {"error": "Conversation not found."},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    messages = Message.objects.filter(
+        conversation=conversation
+    ).order_by("created_at")
+
+    serializer = MessageSerializer(
+        messages,
+        many=True
+    )
+
+    return Response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def send_message(request, conversation_id):
+
+    try:
+        conversation = Conversation.objects.get(
+            id=conversation_id,
+            user=request.user
+        )
+    except Conversation.DoesNotExist:
+        return Response(
+            {"error": "Conversation not found."},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    content = request.data.get("content", "").strip()
+
+    if not content:
+        return Response(
+            {"error": "Message content is required."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    message = Message.objects.create(
+        conversation=conversation,
+        sender=request.user,
+        message_type="user",
+        content=content
+    )
+
+    serializer = MessageSerializer(message)
+
+    conversation.save(update_fields=["updated_at"])
+
+    return Response(
+        serializer.data,
+        status=status.HTTP_201_CREATED
+    )
+
+
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def delete_conversation(request, conversation_id):
+
+    try:
+        conversation = Conversation.objects.get(
+            id=conversation_id,
+            user=request.user
+        )
+    except Conversation.DoesNotExist:
+        return Response(
+            {"error": "Conversation not found."},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    conversation.delete()
+
+    return Response(
+        {"message": "Conversation deleted successfully."},
+        status=status.HTTP_200_OK
+    )
