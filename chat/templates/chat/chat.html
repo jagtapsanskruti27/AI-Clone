@@ -501,25 +501,30 @@
 
     // Create a new conversation
     async function createConversation() {
-        try {
-            const conversation = await apiRequest(
-                "/api/conversations/",
-                "POST",
-                {title: "New Conversation"}
-            );
+    try {
+        const conversation = await apiRequest(
+            "/api/conversations/",
+            "POST",
+            { title: "New Conversation" }
+        );
 
-            currentConversationId = conversation.id;
-            chatTitle.textContent = conversation.title;
-            messagesBox.innerHTML = "";
-            welcome.style.display = "block";
+        activeConversationId = conversation.id;
+        document.getElementById("chatTitle").textContent =
+            conversation.title;
 
-            await loadConversations();
+        document.getElementById("messages").innerHTML = "";
+        document.getElementById("welcome").style.display = "block";
 
-        } catch (error) {
-            alert("Could not create conversation. " + error.message);
-            console.error(error);
-        }
+        await loadConversations();
+
+        document.getElementById("messageInput").focus();
+
+    } catch (error) {
+        console.error("Could not create conversation:", error);
+        alert("Unable to create a new chat. Please try again.");
     }
+}
+    
 
     // Open a conversation and load its messages
     async function openConversation(id, title) {
