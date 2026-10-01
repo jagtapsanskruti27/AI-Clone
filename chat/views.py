@@ -1,4 +1,6 @@
 from django.shortcuts import render
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 from rest_framework import status
@@ -138,3 +140,8 @@ def delete_conversation(request, conversation_id):
         {"message": "Conversation deleted successfully."},
         status=status.HTTP_200_OK
     )
+
+@login_required
+@ensure_csrf_cookie
+def chat_page(request):
+    return render(request, "chat/chat.html")

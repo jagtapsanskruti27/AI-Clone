@@ -4,6 +4,9 @@ from . import views
 
 
 urlpatterns = [
+
+    path("chat/", views.chat_page, name="chat_page"),
+    
     path(
         "conversations/",
         views.conversation_list_create,
@@ -28,3 +31,4 @@ urlpatterns = [
         name="delete-conversation"
     ),
 ]
+
