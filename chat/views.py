@@ -10,7 +10,7 @@ from rest_framework.response import Response
 
 from .models import Conversation, Message
 from .serializers import ConversationSerializer, MessageSerializer
-
+from .services import generate_ai_response
 
 
 @api_view(["GET", "POST"])
@@ -83,6 +83,7 @@ def conversation_messages(request, conversation_id):
 @permission_classes([IsAuthenticated])
 def send_message(request, conversation_id):
 
+    # Find the conversation belonging to the logged-in user
     try:
         conversation = Conversation.objects.get(
             id=conversation_id,
@@ -94,30 +95,70 @@ def send_message(request, conversation_id):
             status=status.HTTP_404_NOT_FOUND
         )
 
+    # Get message from request
     content = request.data.get("content", "").strip()
 
+    # Check for empty message
     if not content:
         return Response(
-            {"error": "Message content is required."},
+            {"error": "Message cannot be empty."},
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    message = Message.objects.create(
+    # Save user's message
+    user_message = Message.objects.create(
         conversation=conversation,
         sender=request.user,
         message_type="user",
         content=content
     )
 
-    serializer = MessageSerializer(message)
+    # Get all messages from this conversation
+    conversation_messages = Message.objects.filter(
+        conversation=conversation
+    ).order_by("created_at")
 
-    conversation.save(update_fields=["updated_at"])
+    # Convert database messages into AI conversation format
+    messages = []
 
-    return Response(
-        serializer.data,
-        status=status.HTTP_201_CREATED
+    for message in conversation_messages:
+        role = (
+            "user"
+            if message.message_type == "user"
+            else "assistant"
+        )
+
+        messages.append({
+            "role": role,
+            "content": message.content
+        })
+
+    # Generate AI response
+    try:
+        ai_response = generate_ai_response(messages)
+
+    except Exception as e:
+        print("AI ERROR:", str(e))
+        return Response(
+            {
+                 "error": "AI service is currently unavailable. Please try again."
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+    # Save AI response
+    assistant_message = Message.objects.create(
+        conversation=conversation,
+        sender=None,
+        message_type="assistant",
+        content=ai_response
     )
 
+    # Return AI response to frontend
+    return Response(
+        MessageSerializer(assistant_message).data,
+        status=status.HTTP_201_CREATED
+    )
 
 @api_view(["DELETE"])
 @permission_classes([IsAuthenticated])
