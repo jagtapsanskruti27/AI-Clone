@@ -59,6 +59,42 @@ class Message(models.Model):
 
     def __str__(self):
         return f"{self.message_type}: {self.content[:50]}"
- 
+    
+
+class Memory(models.Model):
+
+    CATEGORY_CHOICES = [
+        ("personal", "Personal"),
+        ("education", "Education"),
+        ("preference", "Preference"),
+        ("technical", "Technical"),
+        ("goal", "Goal"),
+        ("other", "Other"),
+    ]
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="memories"
+    )
+
+    category = models.CharField(
+        max_length=30,
+        choices=CATEGORY_CHOICES,
+        default="other"
+    )
+
+    content = models.TextField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    def __str__(self):
+        return self.content[:50]
 
 

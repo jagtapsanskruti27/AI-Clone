@@ -30,5 +30,33 @@ urlpatterns = [
         views.delete_conversation,
         name="delete-conversation"
     ),
+
+    path(
+        "memories/",
+        views.memories,
+        name="memories"
+        ),
+
+
+    path(
+    "memories/<int:memory_id>/update/",
+    views.update_memory,
+    name="update_memory"
+),
+
+
+    path(
+        "memories/<int:memory_id>/delete/",
+        views.delete_memory,
+        name="delete_memory"
+        ),
+
+    path(
+    "memories-page/",
+    views.memories_page,
+    name="memories_page"
+),
+
+
 ]
 

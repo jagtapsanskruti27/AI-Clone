@@ -8,9 +8,12 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Conversation, Message
-from .serializers import ConversationSerializer, MessageSerializer
-from .services import generate_ai_response
+from .models import Conversation, Message, Memory
+from .serializers import ConversationSerializer, MessageSerializer,  MemorySerializer
+from .services import (
+    generate_ai_response,
+    get_relevant_memories
+)
 
 
 @api_view(["GET", "POST"])
@@ -118,6 +121,11 @@ def send_message(request, conversation_id):
         conversation=conversation
     ).order_by("created_at")
 
+    relevant_memories = get_relevant_memories(
+    request.user,
+    content
+)
+
     # Convert database messages into AI conversation format
     messages = []
 
@@ -135,8 +143,10 @@ def send_message(request, conversation_id):
 
     # Generate AI response
     try:
-        ai_response = generate_ai_response(messages)
-
+        ai_response = generate_ai_response(
+    messages,
+    relevant_memories
+)
     except Exception as e:
         print("AI ERROR:", str(e))
         return Response(
@@ -186,3 +196,201 @@ def delete_conversation(request, conversation_id):
 @ensure_csrf_cookie
 def chat_page(request):
     return render(request, "chat/chat.html")
+
+@login_required
+@ensure_csrf_cookie
+def memories_page(request):
+    return render(
+        request,
+        "chat/memories.html"
+    )
+
+
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def memories(request):
+
+    if request.method == "GET":
+
+        category = request.query_params.get("category")
+        search = request.query_params.get("search")
+
+        memory_list = Memory.objects.filter(
+            user=request.user
+        )
+
+        if category:
+
+            memory_list = memory_list.filter(
+                category=category
+            )
+
+        if search:
+
+            memory_list = memory_list.filter(
+                content__icontains=search
+            )
+
+        memory_list = memory_list.order_by(
+            "-updated_at"
+        )
+
+        serializer = MemorySerializer(
+            memory_list,
+            many=True
+        )
+
+        return Response(
+            serializer.data
+        )
+
+
+    if request.method == "POST":
+
+        content = request.data.get(
+            "content",
+            ""
+        ).strip()
+
+        category = request.data.get(
+            "category",
+            "other"
+        ).strip().lower()
+
+        if not content:
+
+            return Response(
+                {
+                    "error": "Memory cannot be empty."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        valid_categories = [
+            choice[0]
+            for choice in Memory.CATEGORY_CHOICES
+        ]
+
+        if category not in valid_categories:
+
+            return Response(
+                {
+                    "error": "Invalid memory category."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        memory = Memory.objects.create(
+            user=request.user,
+            category=category,
+            content=content
+        )
+
+        serializer = MemorySerializer(
+            memory
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
+
+
+@api_view(["PUT"])
+@permission_classes([IsAuthenticated])
+def update_memory(request, memory_id):
+
+    try:
+
+        memory = Memory.objects.get(
+            id=memory_id,
+            user=request.user
+        )
+
+    except Memory.DoesNotExist:
+
+        return Response(
+            {
+                "error": "Memory not found."
+            },
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    content = request.data.get(
+        "content",
+        memory.content
+    ).strip()
+
+    category = request.data.get(
+        "category",
+        memory.category
+    ).strip().lower()
+
+    if not content:
+
+        return Response(
+            {
+                "error": "Memory cannot be empty."
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    valid_categories = [
+        choice[0]
+        for choice in Memory.CATEGORY_CHOICES
+    ]
+
+    if category not in valid_categories:
+
+        return Response(
+            {
+                "error": "Invalid memory category."
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    memory.content = content
+    memory.category = category
+
+    memory.save()
+
+    serializer = MemorySerializer(memory)
+
+    return Response(
+        serializer.data,
+        status=status.HTTP_200_OK
+    )
+
+
+
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def delete_memory(request, memory_id):
+
+    try:
+
+        memory = Memory.objects.get(
+            id=memory_id,
+            user=request.user
+        )
+
+    except Memory.DoesNotExist:
+
+        return Response(
+            {
+                "error": "Memory not found."
+            },
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    memory.delete()
+
+    return Response(
+        {
+            "message": "Memory deleted successfully."
+        },
+        status=status.HTTP_200_OK
+    )
+

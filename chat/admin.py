@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Conversation, Message
+from .models import Conversation, Message, Memory
 
 
 @admin.register(Conversation)
@@ -45,4 +45,20 @@ class MessageAdmin(admin.ModelAdmin):
     list_filter = (
         "message_type",
         "created_at",
+    )
+
+@admin.register(Memory)
+class MemoryAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "user",
+        "content",
+        "created_at",
+        "updated_at",
+    )
+
+    search_fields = (
+        "content",
+        "user__username",
     )

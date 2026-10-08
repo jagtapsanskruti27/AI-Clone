@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Conversation, Message
+from .models import Conversation, Message, Memory
 
 class ConversationSerializer(serializers.ModelSerializer):
 
@@ -25,3 +25,15 @@ class MessageSerializer(serializers.ModelSerializer):
             "content",
             "created_at",
         ]
+
+class MemorySerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Memory
+        fields = [
+    "id",
+    "category",
+    "content",
+    "created_at",
+    "updated_at",
+]
