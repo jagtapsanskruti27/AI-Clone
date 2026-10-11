@@ -360,6 +360,102 @@
     font-style: italic;
 }
 
+.typing-indicator {
+    padding: 10px 24px;
+    font-size: 13px;
+    color: #aebbd0;
+}
+
+.typing-dots {
+    display: inline-block;
+    margin-right: 8px;
+    animation: typingPulse 1s infinite ease-in-out;
+}
+
+@keyframes typingPulse {
+    0%, 100% {
+        opacity: 0.35;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.welcome-screen {
+    max-width: 650px;
+    margin: auto;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.welcome-screen h2 {
+    margin-bottom: 10px;
+}
+
+.welcome-screen p {
+    opacity: 0.75;
+}
+
+.suggestion-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.suggestion-list button {
+    padding: 10px 14px;
+    border: 1px solid #3b4554;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.welcome-screen[hidden] {
+    display: none;
+}
+
+#sidebarToggle {
+    display: none;
+    padding: 8px 12px;
+    border: 1px solid #dedfea;
+    border-radius: 8px;
+    background: white;
+    color: #202437;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .app {
+        position: relative;
+    }
+
+    #sidebarToggle {
+        display: inline-block;
+    }
+
+    .sidebar {
+        position: absolute;
+        z-index: 100;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 260px;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+    }
+
+    .sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    .main {
+        width: 100%;
+    }
+}
     </style>
 </head>
 
@@ -387,10 +483,16 @@
     </aside>
 
     <main class="main">
-        <header class="topbar">
-            <div class="topbar-title" id="chatTitle">AI Assistant</div>
-            <div class="user-chip">{{ request.user.username }}</div>
-        </header>
+       <header class="topbar">
+    <button
+        type="button"
+        id="sidebarToggle"
+        aria-label="Toggle conversation history"
+    >☰</button>
+
+    <div class="topbar-title" id="chatTitle">AI Assistant</div>
+    <div class="user-chip">{{ request.user.username }}</div>
+</header>
 
         <section class="chat-area" id="chatArea">
             <div class="welcome" id="welcome">
@@ -418,7 +520,8 @@
                 </div>
             </div>
 
-            <div class="messages" id="messages"></div>
+            <div class="messages" id="messages">
+            </div>
         </section>
 
         <section class="input-section">
@@ -433,6 +536,10 @@
                 AI can make mistakes. Check important information.
             </div>
         </section>
+        <div id="typingIndicator" class="typing-indicator" hidden>
+    <span class="typing-dots" aria-hidden="true">● ● ●</span>
+    <span>AI Clone is thinking...</span>
+</div>
     </main>
 </div>
 
@@ -444,6 +551,7 @@
     const welcome = document.getElementById("welcome");
     const chatTitle = document.getElementById("chatTitle");
     const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
 
     // Get CSRF token for Django session-authenticated POST requests
     function getCookie(name) {
@@ -539,11 +647,15 @@
             item.appendChild(deleteBtn);
 
             item.onclick = function() {
-                openConversation(
-                    conversation.id,
-                    conversation.title
-                );
-            };
+    openConversation(
+        conversation.id,
+        conversation.title
+    );
+
+    if (window.innerWidth <= 700 && sidebar) {
+        sidebar.classList.remove("sidebar-open");
+    }
+};
 
             if (conversation.id === currentConversationId) {
                 item.classList.add("active");
@@ -601,9 +713,13 @@ async function createConversation() {
                 "/api/conversations/" + id + "/messages/"
             );
 
-            messages.forEach(function(message) {
-                displayMessage(message.content, message.message_type);
-            });
+           messages.forEach(function(message) {
+    displayMessage(
+        message.content,
+        message.message_type,
+        message.created_at
+    );
+});
 
         } catch (error) {
             alert("Could not load messages. " + error.message);
@@ -645,29 +761,76 @@ async function createConversation() {
     }
 }
 
-    // Display a message on the page
-    function displayMessage(content, type) {
-        welcome.style.display = "none";
 
-        const row = document.createElement("div");
-        row.className = "message";
 
-        const avatar = document.createElement("div");
-        avatar.className = "avatar " +
-            (type === "user" ? "user-avatar" : "assistant-avatar");
-        avatar.textContent = type === "user" ? "You" : "AI";
+function formatMessageTime(timestamp = new Date()) {
+    const date = new Date(timestamp);
 
-        const text = document.createElement("div");
-        text.className = "message-content";
-        text.textContent = content;
-
-        row.appendChild(avatar);
-        row.appendChild(text);
-        messagesBox.appendChild(row);
-
-        document.getElementById("chatArea").scrollTop =
-            document.getElementById("chatArea").scrollHeight;
+    if (Number.isNaN(date.getTime())) {
+        return "";
     }
+
+    return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function displayMessage(content, type, timestamp = new Date()) {
+    welcome.style.display = "none";
+
+    const row = document.createElement("div");
+    row.className = "message";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar " +
+        (type === "user" ? "user-avatar" : "assistant-avatar");
+    avatar.textContent = type === "user" ? "You" : "AI";
+
+    const text = document.createElement("div");
+    text.className = "message-content";
+    text.textContent = content;
+
+    // Add the message timestamp
+    const time = document.createElement("span");
+    time.className = "message-time";
+    time.textContent = formatMessageTime(timestamp);
+    text.appendChild(time);
+
+    // Add a Copy button to assistant messages only
+    if (type === "assistant") {
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "copy-message-btn";
+        copyButton.textContent = "Copy";
+
+        copyButton.addEventListener("click", async function () {
+            try {
+                await navigator.clipboard.writeText(content);
+                copyButton.textContent = "Copied!";
+
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 1500);
+            } catch (error) {
+                console.error("Copy failed:", error);
+                alert("Could not copy the message. Please try again.");
+            }
+        });
+
+        row.appendChild(copyButton);
+    }
+
+    row.appendChild(avatar);
+    row.appendChild(text);
+    messagesBox.appendChild(row);
+
+    const chatArea = document.getElementById("chatArea");
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+
+   
 
     // Send a message to the API
   async function sendMessage() {
@@ -702,7 +865,8 @@ async function createConversation() {
     messagesBox.appendChild(thinkingMessage);
 
     // Scroll to bottom
-    messagesBox.scrollTop = messagesBox.scrollHeight;
+    const chatArea = document.getElementById("chatArea");
+chatArea.scrollTop = chatArea.scrollHeight;
 
     try {
 
@@ -754,8 +918,66 @@ async function createConversation() {
     }
 }
 
-// Load conversations when chat page opens
+function setTypingIndicator(isVisible) {
+    const indicator = document.getElementById("typingIndicator");
+
+    if (indicator) {
+        indicator.hidden = !isVisible;
+    }
+}
+
+function showChatStatus(message) {
+    const status = document.getElementById("chatStatus");
+
+    if (status) {
+        status.textContent = message || "";
+    }
+}
+
+
+// Fill the input when a welcome suggestion is clicked.
+function useSuggestion(prompt) {
+    messageInput.value = prompt;
+    messageInput.focus();
+    messageInput.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+
+const newChatBtn = document.getElementById("newChatBtn");
+
+if (newChatBtn) {
+    newChatBtn.addEventListener("click", createConversation);
+}
+
+sendBtn.addEventListener("click", sendMessage);
+
+
+// Enter sends; Shift + Enter inserts a new line.
+messageInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+// Auto-resize the input while typing.
+messageInput.addEventListener("input", function () {
+    this.style.height = "auto";
+    this.style.height = Math.min(this.scrollHeight, 120) + "px";
+});
+
+const sidebarToggle = document.getElementById("sidebarToggle");
+const sidebar = document.querySelector(".sidebar");
+
+if (sidebarToggle && sidebar) {
+    sidebarToggle.addEventListener("click", function () {
+        sidebar.classList.toggle("sidebar-open");
+    });
+}
+
+// Load conversations when the chat page opens
 loadConversations();
+
 
 </script>
 </body>
