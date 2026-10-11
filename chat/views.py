@@ -1,7 +1,56 @@
 from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib.auth.decorators import login_required
+import json
+from django.db.models import Q
+def save_detected_memory(user, message):
+    """
+    Detect useful information and save it only if the AI
+    returns valid memory data.
+    """
+    try:
+        raw_result = detect_memory(message)
+        result = json.loads(raw_result)
 
+        if not isinstance(result, dict):
+            return None
+
+        if result.get("should_save") is not True:
+            return None
+
+        content = result.get("content", "").strip()
+        category = result.get("category", "other").strip().lower()
+
+        valid_categories = {
+            choice[0]
+            for choice in Memory.CATEGORY_CHOICES
+        }
+
+        if not content or len(content) > 2000:
+            return None
+
+        if category not in valid_categories:
+            category = "other"
+
+        # Avoid saving the same memory repeatedly.
+        existing = Memory.objects.filter(
+            user=user,
+            category=category,
+            content__iexact=content,
+        ).first()
+
+        if existing:
+            return existing
+
+        return Memory.objects.create(
+            user=user,
+            category=category,
+            content=content,
+        )
+
+    except Exception as e:
+        print("MEMORY DETECTION ERROR:", str(e), flush=True)
+        return None
 # Create your views here.
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -12,7 +61,8 @@ from .models import Conversation, Message, Memory
 from .serializers import ConversationSerializer, MessageSerializer,  MemorySerializer
 from .services import (
     generate_ai_response,
-    get_relevant_memories
+    get_relevant_memories,
+    detect_memory,
 )
 
 
@@ -115,6 +165,9 @@ def send_message(request, conversation_id):
         message_type="user",
         content=content
     )
+
+        # Detect and save useful long-term information.
+    save_detected_memory(request.user, content)
 
     # Get all messages from this conversation
     conversation_messages = Message.objects.filter(
