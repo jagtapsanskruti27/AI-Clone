@@ -98,3 +98,33 @@ class Memory(models.Model):
         return self.content[:50]
 
 
+import os
+from django.conf import settings
+
+def document_upload_path(instance, filename):
+    # Store documents in a user-specific folder.
+    return f"documents/user_{instance.user_id}/{filename}"
+
+
+class Document(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="uploaded_documents",
+    )
+
+    title = models.CharField(max_length=255)
+
+    file = models.FileField(
+        upload_to=document_upload_path,
+    )
+
+    extracted_text = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+
