@@ -2,6 +2,12 @@ from pathlib import Path
 from openai import OpenAI
 from django.conf import settings
 
+import base64
+import json
+
+from .models import ImageDocument
+from .image_utils import validate_image
+
 from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib.auth.decorators import login_required
@@ -11,7 +17,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Document
+from .models import Document, ImageDocument
+
 from .document_utils import (
     validate_document,
     extract_document_text,
@@ -613,3 +620,185 @@ def document_question_api(request, document_id):
 @ensure_csrf_cookie
 def documents_page(request):
     return render(request, "chat/documents.html")
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def images_api(request):
+
+    if request.method == "GET":
+
+        images = ImageDocument.objects.filter(
+            user=request.user
+        ).order_by("-created_at")
+
+        data = []
+
+        for image in images:
+            data.append({
+                "id": image.id,
+                "title": image.title,
+                "image_url": image.image.url,
+                "created_at": image.created_at,
+            })
+
+        return Response(data)
+
+    uploaded_image = request.FILES.get("image")
+
+    if not uploaded_image:
+
+        return Response(
+            {
+                "error": "Please select an image."
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+
+        validate_image(uploaded_image)
+
+        image = ImageDocument.objects.create(
+            user=request.user,
+            image=uploaded_image,
+            title=Path(uploaded_image.name).name
+        )
+
+        return Response(
+            {
+                "id": image.id,
+                "title": image.title,
+                "image_url": image.image.url,
+                "created_at": image.created_at,
+                "message": "Image uploaded successfully."
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+    except ValueError as error:
+
+        return Response(
+            {
+                "error": str(error)
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+
+@login_required
+@ensure_csrf_cookie
+def images_page(request):
+
+    return render(
+        request,
+        "chat/images.html"
+    )
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def image_question_api(request, image_id):
+
+    try:
+        # Find the image belonging to the logged-in user
+        image = ImageDocument.objects.get(
+            id=image_id,
+            user=request.user
+        )
+
+        # Get question from frontend
+        question = request.data.get(
+            "question",
+            ""
+        ).strip()
+
+        if not question:
+            return Response(
+                {
+                    "error": "Please enter a question."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+              # Read image file
+        image.image.seek(0)
+        image_bytes = image.image.read()
+
+        # Convert image to Base64
+        image_base64 = base64.b64encode(
+            image_bytes
+        ).decode("utf-8")
+
+        # Get file extension
+        filename = image.image.name.lower()
+
+        if filename.endswith(".png"):
+            mime_type = "image/png"
+
+        elif filename.endswith(".webp"):
+            mime_type = "image/webp"
+
+        else:
+            mime_type = "image/jpeg"
+
+        # Create OpenAI client
+        client = OpenAI(
+            api_key=settings.OPENAI_API_KEY
+        )
+
+        # Ask AI to analyze image
+        response = client.responses.create(
+            model="gpt-4.1-mini",
+            input=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "input_text",
+                            "text": question
+                        },
+                        {
+                            "type": "input_image",
+                            "image_url": (
+                                f"data:{mime_type};base64,"
+                                f"{image_base64}"
+                            )
+                        }
+                    ]
+                }
+            ]
+        )
+
+        answer = response.output_text
+
+        return Response(
+            {
+                "answer": answer
+            },
+            status=status.HTTP_200_OK
+        )
+
+    except ImageDocument.DoesNotExist:
+
+        return Response(
+            {
+                "error": "Image not found."
+            },
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    except Exception as error:
+
+        print(
+            "IMAGE QUESTION ERROR:",
+            str(error),
+            flush=True
+        )
+
+        return Response(
+            {
+                "error":
+                    "The AI could not analyze this image right now."
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

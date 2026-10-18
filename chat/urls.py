@@ -48,5 +48,23 @@ path(
     name="document_question_api",
 ),
 
+path(
+    "images/",
+    views.images_page,
+    name="images_page"
+),
+
+path(
+    "images/list/",
+    views.images_api,
+    name="images_api"
+),
+
+path(
+    "images/<int:image_id>/ask/",
+    views.image_question_api,
+    name="image_question_api"
+),
+
 ]
 

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Image Understanding | AI Clone</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <h2>Image Understanding</h2>
+
+    <p class="text-secondary">
+        Upload an image and ask the AI questions about it.
+    </p>
+
+
+    <!-- Upload -->
+
+    <div class="card p-4 mb-4">
+
+        <h5>Upload an image</h5>
+
+        <form id="image-upload-form">
+
+            {% csrf_token %}
+
+            <input
+                type="file"
+                id="image-file"
+                class="form-control mb-3"
+                accept=".jpg,.jpeg,.png,.webp"
+                required
+            >
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+            >
+                Upload Image
+            </button>
+
+        </form>
+
+        <p id="upload-status"
+           class="mt-3">
+        </p>
+
+    </div>
+
+
+    <!-- Images -->
+
+    <div class="card p-4 mb-4">
+
+        <h5>Your Images</h5>
+
+        <div id="image-list">
+
+            <p class="text-secondary">
+                Loading images...
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Ask AI -->
+
+    <div class="card p-4">
+
+        <h5>Ask about an image</h5>
+
+        <p id="selected-image"
+           class="text-secondary">
+
+            Select an image above.
+
+        </p>
+
+
+        <form id="question-form">
+
+            {% csrf_token %}
+
+            <textarea
+                id="image-question"
+                class="form-control mb-3"
+                rows="3"
+                placeholder="Ask something about this image..."
+                required
+            ></textarea>
+
+
+            <button
+                id="ask-button"
+                class="btn btn-success"
+                type="submit"
+                disabled
+            >
+                Ask AI
+            </button>
+
+        </form>
+
+
+        <div
+            id="answer"
+            class="mt-4"
+        ></div>
+
+    </div>
+
+</div>
+
+<script>
+
+let selectedImageId = null;
+
+
+// ==================================================
+// GET CSRF TOKEN
+// ==================================================
+
+function getCsrfToken() {
+
+    const csrfInput = document.querySelector(
+        "[name=csrfmiddlewaretoken]"
+    );
+
+    if (!csrfInput) {
+        console.error("CSRF token not found.");
+        return "";
+    }
+
+    return csrfInput.value;
+}
+
+
+// ==================================================
+// LOAD IMAGES
+// ==================================================
+
+async function loadImages() {
+
+    const imageList =
+        document.getElementById("image-list");
+
+    if (!imageList) {
+        console.error("image-list element not found.");
+        return;
+    }
+
+    // Show loading message
+    imageList.textContent = "Loading images...";
+
+    try {
+
+        console.log("Loading images...");
+
+        const response = await fetch(
+            "/api/images/list/",
+            {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            }
+        );
+
+        console.log(
+            "LOAD IMAGES STATUS:",
+            response.status
+        );
+
+        const result = await response.json();
+
+        console.log(
+            "LOAD IMAGES RESPONSE:",
+            result
+        );
+
+
+        if (!response.ok) {
+
+            imageList.textContent =
+                result.error ||
+                "Could not load images.";
+
+            return;
+        }
+
+
+        // Clear loading message
+        imageList.replaceChildren();
+
+
+        // No images
+        if (!Array.isArray(result) || result.length === 0) {
+
+            imageList.textContent =
+                "No images uploaded yet.";
+
+            return;
+        }
+
+
+        // Create image buttons
+        result.forEach(function(image) {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className =
+                "btn btn-outline-primary me-2 mb-2";
+
+            button.textContent =
+                image.title;
+
+
+            // Select image
+            button.addEventListener(
+                "click",
+                function() {
+
+                    selectedImageId = image.id;
+
+                    console.log(
+                        "SELECTED IMAGE ID:",
+                        selectedImageId
+                    );
+
+
+                    document.getElementById(
+                        "selected-image"
+                    ).textContent =
+                        "Selected: " + image.title;
+
+
+                    document.getElementById(
+                        "ask-button"
+                    ).disabled = false;
+
+
+                    document.getElementById(
+                        "answer"
+                    ).textContent = "";
+                }
+            );
+
+
+            imageList.appendChild(button);
+
+        });
+
+
+    } catch (error) {
+
+        console.error(
+            "LOAD IMAGES ERROR:",
+            error
+        );
+
+        imageList.textContent =
+            "Could not load images.";
+    }
+}
+
+
+
+// ==================================================
+// UPLOAD IMAGE
+// ==================================================
+
+const imageUploadForm =
+    document.getElementById(
+        "image-upload-form"
+    );
+
+
+if (imageUploadForm) {
+
+    imageUploadForm.addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            console.log(
+                "UPLOAD IMAGE BUTTON CLICKED"
+            );
+
+
+            const fileInput =
+                document.getElementById(
+                    "image-file"
+                );
+
+
+            const status =
+                document.getElementById(
+                    "upload-status"
+                );
+
+
+            if (!fileInput.files.length) {
+
+                status.textContent =
+                    "Please select an image.";
+
+                return;
+            }
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "image",
+                fileInput.files[0]
+            );
+
+
+            status.textContent =
+                "Uploading image...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/images/list/",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "X-CSRFToken":
+                                    getCsrfToken()
+                            },
+
+                            body: formData
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                console.log(
+                    "UPLOAD RESPONSE:",
+                    result
+                );
+
+
+                if (!response.ok) {
+
+                    status.textContent =
+                        result.error ||
+                        "Image upload failed.";
+
+                    return;
+                }
+
+
+                status.textContent =
+                    "Image uploaded successfully.";
+
+
+                fileInput.value = "";
+
+
+                // Refresh image list
+                await loadImages();
+
+
+            } catch (error) {
+
+                console.error(
+                    "UPLOAD ERROR:",
+                    error
+                );
+
+
+                status.textContent =
+                    "Could not connect to the server.";
+            }
+
+        }
+    );
+
+}
+
+
+
+// ==================================================
+// ASK AI ABOUT IMAGE
+// ==================================================
+
+const questionForm =
+    document.getElementById(
+        "question-form"
+    );
+
+
+if (questionForm) {
+
+    questionForm.addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            console.log(
+                "ASK AI BUTTON CLICKED"
+            );
+
+
+            const answer =
+                document.getElementById(
+                    "answer"
+                );
+
+
+            const askButton =
+                document.getElementById(
+                    "ask-button"
+                );
+
+
+            // Check image
+            if (!selectedImageId) {
+
+                answer.textContent =
+                    "Please select an image first.";
+
+                return;
+            }
+
+
+            // Get question
+            const question =
+                document.getElementById(
+                    "image-question"
+                ).value.trim();
+
+
+            if (!question) {
+
+                answer.textContent =
+                    "Please enter a question.";
+
+                return;
+            }
+
+
+            console.log(
+                "IMAGE ID:",
+                selectedImageId
+            );
+
+
+            console.log(
+                "QUESTION:",
+                question
+            );
+
+
+            // Loading
+            answer.textContent =
+                "AI is analyzing the image...";
+
+
+            askButton.disabled = true;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/api/images/${selectedImageId}/ask/`,
+                        {
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json",
+
+                                "X-CSRFToken":
+                                    getCsrfToken()
+                            },
+
+                            body:
+                                JSON.stringify({
+                                    question:
+                                        question
+                                })
+                        }
+                    );
+
+
+                console.log(
+                    "ASK AI STATUS:",
+                    response.status
+                );
+
+
+                const result =
+                    await response.json();
+
+
+                console.log(
+                    "ASK AI RESPONSE:",
+                    result
+                );
+
+
+                if (!response.ok) {
+
+                    answer.textContent =
+                        result.error ||
+                        "The AI could not analyze this image.";
+
+                    return;
+                }
+
+
+                answer.textContent =
+                    result.answer ||
+                    "AI did not return an answer.";
+
+
+            } catch (error) {
+
+                console.error(
+                    "ASK AI ERROR:",
+                    error
+                );
+
+
+                answer.textContent =
+                    "Could not connect to the server.";
+
+
+            } finally {
+
+                askButton.disabled = false;
+
+            }
+
+        }
+    );
+
+}
+
+
+
+// ==================================================
+// LOAD IMAGES WHEN PAGE OPENS
+// ==================================================
+
+loadImages();
+
+</script>
+
+</body>
+</html>
