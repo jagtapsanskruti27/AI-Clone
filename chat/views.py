@@ -219,7 +219,8 @@ def send_message(request, conversation_id):
     try:
         ai_response = generate_ai_response(
     messages,
-    relevant_memories
+    relevant_memories,
+    user=request.user
 )
     except Exception as e:
         print("AI ERROR:", str(e))

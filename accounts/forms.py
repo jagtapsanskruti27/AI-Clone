@@ -16,12 +16,46 @@ class RegisterForm(UserCreationForm):
         ]
 
 class ProfileForm(forms.ModelForm):
+
+    preferred_language = forms.ChoiceField(
+        choices=[
+            ("English", "English"),
+            ("Hindi", "Hindi"),
+            ("Marathi", "Marathi"),
+        ]
+    )
+
+    response_style = forms.ChoiceField(
+        choices=[
+            ("Simple", "Simple"),
+            ("Detailed", "Detailed"),
+            ("Concise", "Concise"),
+            ("Step-by-step", "Step-by-step"),
+            ("Professional", "Professional"),
+        ]
+    )
+
+    ai_personality = forms.ChoiceField(
+        choices=[
+            ("Friendly", "Friendly"),
+            ("Teacher", "Teacher"),
+            ("Mentor", "Mentor"),
+            ("Professional", "Professional"),
+            ("Casual", "Casual"),
+        ]
+    )
+
     class Meta:
         model = Profile
+
         fields = [
             "bio",
             "profile_picture",
-            "education",        
+            "education",
             "skills",
             "location",
+            "preferred_language",
+            "response_style",
+            "ai_personality",
+            "custom_instructions",
         ]

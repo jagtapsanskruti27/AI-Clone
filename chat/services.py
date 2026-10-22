@@ -1,11 +1,119 @@
 from django.conf import settings
 from openai import OpenAI
 from .models import Memory
+from accounts.models import Profile
+import json
 
 
-def generate_ai_response(messages, memories=None):
+def get_user_personalization(user):
 
+    profile, created = Profile.objects.get_or_create(
+        user=user
+    )
+
+    # Response style
+    if profile.response_style == "Simple":
+        style_instruction = (
+            "Use simple, beginner-friendly language."
+        )
+
+    elif profile.response_style == "Detailed":
+        style_instruction = (
+            "Give detailed explanations with useful examples."
+        )
+
+    elif profile.response_style == "Concise":
+        style_instruction = (
+            "Keep the response short, direct and to the point."
+        )
+
+    elif profile.response_style == "Step-by-step":
+        style_instruction = (
+            "Explain the answer step by step."
+        )
+
+    elif profile.response_style == "Professional":
+        style_instruction = (
+            "Use professional and technically precise language."
+        )
+
+    else:
+        style_instruction = (
+            "Give clear and helpful explanations."
+        )
+
+
+    # AI personality
+    if profile.ai_personality == "Teacher":
+        personality_instruction = (
+            "Act like a patient teacher. "
+            "Explain concepts clearly and use examples."
+        )
+
+    elif profile.ai_personality == "Mentor":
+        personality_instruction = (
+            "Act like a supportive mentor. "
+            "Guide the user and suggest practical next steps."
+        )
+
+    elif profile.ai_personality == "Professional":
+        personality_instruction = (
+            "Use a professional communication style."
+        )
+
+    elif profile.ai_personality == "Casual":
+        personality_instruction = (
+            "Use a casual and conversational communication style."
+        )
+
+    else:
+        personality_instruction = (
+            "Be friendly, helpful and encouraging."
+        )
+
+
+    personalization = f"""
+USER PROFILE:
+
+Education:
+{profile.education}
+
+Skills:
+{profile.skills}
+
+
+USER PREFERENCES:
+
+Preferred Language:
+{profile.preferred_language}
+
+Response Style:
+{profile.response_style}
+
+AI Personality:
+{profile.ai_personality}
+
+
+RESPONSE INSTRUCTIONS:
+
+{style_instruction}
+
+{personality_instruction}
+
+
+CUSTOM USER INSTRUCTIONS:
+
+{profile.custom_instructions}
+"""
+
+    return personalization
+
+def generate_ai_response(messages, memories=None, user=None):
+
+    # --------------------------------
     # Create memory text
+    # --------------------------------
+
     memory_text = ""
 
     if memories:
@@ -14,12 +122,35 @@ def generate_ai_response(messages, memories=None):
             for memory in memories
         )
 
+    # --------------------------------
+    # Get user personalization
+    # --------------------------------
+
+    personalization = ""
+
+    if user:
+        personalization = get_user_personalization(user)
+
+    # --------------------------------
+    # TEST C - Personalization Debug
+    # --------------------------------
+
+    print("========== PERSONALIZATION ==========")
+    print(personalization)
+    print("=====================================")
+
+    # --------------------------------
     # Create OpenAI client
+    # --------------------------------
+
     client = OpenAI(
         api_key=settings.OPENAI_API_KEY
     )
 
+    # --------------------------------
     # AI personality and instructions
+    # --------------------------------
+
     personality = """
 You are a helpful personal AI assistant.
 
@@ -27,10 +158,11 @@ Your name is AI Clone.
 
 Follow these rules:
 
-- Give clear and simple answers.
-- Explain difficult topics in beginner-friendly language.
+- Give clear and helpful answers.
+- Explain difficult topics according to the user's preferred response style.
 - For programming questions, provide practical examples.
-- Be polite and friendly.
+- Respect the user's preferred language.
+- Follow the user's selected AI personality.
 - Keep answers relevant to the user's question.
 - If the user asks a technical question, explain it step by step when useful.
 - Use the conversation history to understand the user's context.
@@ -39,7 +171,24 @@ Follow these rules:
 - Never invent personal information about the user.
 """
 
+    # --------------------------------
+    # Add personalization to AI instructions
+    # --------------------------------
+
+    if personalization:
+        personality += f"""
+
+USER PERSONALIZATION:
+
+{personalization}
+
+Use these preferences when generating your response.
+"""
+
+    # --------------------------------
     # Create memory context
+    # --------------------------------
+
     memory_context = ""
 
     if memory_text:
@@ -51,7 +200,10 @@ Important information about the user:
 Use this information only when relevant.
 """
 
-    # Create final input for the AI
+    # --------------------------------
+    # Create final input for AI
+    # --------------------------------
+
     input_messages = []
 
     if memory_context:
@@ -60,9 +212,18 @@ Use this information only when relevant.
             "content": memory_context
         })
 
+    # Debug information
+    print("DEBUG messages type:", type(messages))
+    print("DEBUG memories type:", type(memories))
+    print("DEBUG user type:", type(user))
+    print("DEBUG input_messages type:", type(input_messages))
+
     input_messages.extend(messages)
 
+    # --------------------------------
     # Generate AI response
+    # --------------------------------
+
     response = client.responses.create(
         model="gpt-6-luna",
         instructions=personality,
@@ -70,7 +231,6 @@ Use this information only when relevant.
     )
 
     return response.output_text
-
 
 def detect_memory(message):
 
@@ -131,8 +291,6 @@ If there is no useful memory, return:
     )
 
     return response.output_text
-
-import json
 
 
 def get_relevant_memories(user, query):
