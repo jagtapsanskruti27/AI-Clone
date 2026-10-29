@@ -2,10 +2,15 @@ from pathlib import Path
 from openai import OpenAI
 from django.conf import settings
 
+from rest_framework.views import APIView
+
+from .analytics import get_user_analytics
+
 import base64
 import json
 
-from .models import ImageDocument
+from .models import Document, ImageDocument, Notification
+from .serializers import NotificationSerializer
 from .image_utils import validate_image
 
 from django.shortcuts import render
@@ -17,7 +22,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Document, ImageDocument
+
 
 from .document_utils import (
     validate_document,
@@ -803,3 +808,62 @@ def image_question_api(request, image_id):
             },
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+class AnalyticsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        data = get_user_analytics(request.user)
+        return Response(data)
+
+class NotificationListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        notifications = Notification.objects.filter(
+            user=request.user
+        ).order_by("-created_at")
+
+        serializer = NotificationSerializer(
+            notifications,
+            many=True
+        )
+
+        return Response(serializer.data)
+
+class NotificationMarkReadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, notification_id):
+
+        try:
+            notification = Notification.objects.get(
+                id=notification_id,
+                user=request.user
+            )
+        except Notification.DoesNotExist:
+            return Response(
+                {"error": "Notification not found."},
+                status=404
+            )
+
+        notification.is_read = True
+        notification.save()
+
+        return Response({
+            "message": "Notification marked as read."
+        })
+
+class NotificationUnreadCountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        unread_count = Notification.objects.filter(
+            user=request.user,
+            is_read=False
+        ).count()
+
+        return Response({
+            "unread_count": unread_count
+        })

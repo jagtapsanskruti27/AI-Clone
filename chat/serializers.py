@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Conversation, Message, Memory
+from .models import Conversation, Message, Memory, Notification
 
 class ConversationSerializer(serializers.ModelSerializer):
 
@@ -37,3 +37,16 @@ class MemorySerializer(serializers.ModelSerializer):
     "created_at",
     "updated_at",
 ]
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Notification
+        fields = [
+            "id",
+            "title",
+            "message",
+            "notification_type",
+            "is_read",
+            "created_at",
+        ]

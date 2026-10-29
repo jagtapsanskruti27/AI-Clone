@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import documents_api
 from . import views
+from .views import AnalyticsView, NotificationListView, NotificationMarkReadView,  NotificationUnreadCountView
 
 
 
@@ -65,6 +66,31 @@ path(
     views.image_question_api,
     name="image_question_api"
 ),
+
+path(
+    "analytics/",
+    AnalyticsView.as_view(),
+    name="analytics"
+),
+
+path(
+    "notifications/",
+    NotificationListView.as_view(),
+    name="notifications"
+),
+
+path(
+    "notifications/<int:notification_id>/read/",
+    NotificationMarkReadView.as_view(),
+    name="notification-mark-read"
+),
+
+path(
+    "notifications/unread-count/",
+    NotificationUnreadCountView.as_view(),
+    name="notification-unread-count"
+),
+
 
 ]
 
