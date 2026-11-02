@@ -86,17 +86,31 @@
 
         <div class="navbar-actions">
 
-            <!-- Notification -->
+            
+<div class="notification-container">
+    <button
+        type="button"
+        id="notificationBell"
+        class="nav-icon-btn notification-bell"
+        title="Notifications"
+        aria-label="Notifications"
+        aria-expanded="false"
+    >
+        <i class="bi bi-bell"></i>
+        <span id="notificationBadge" hidden>0</span>
+    </button>
 
-            <button
-                class="nav-icon-btn"
-                title="Notifications"
-            >
-                <i class="bi bi-bell"></i>
+    <div id="notificationDropdown" class="notification-dropdown" hidden>
+        <div class="notification-header">
+            <strong>Notifications</strong>
+            <span id="notificationTotal">0</span>
+        </div>
 
-                <span class="notification-dot"></span>
-
-            </button>
+        <div id="notificationList">
+            <p class="notification-empty">Loading notifications...</p>
+        </div>
+    </div>
+</div>
 
 
             <!-- User -->
@@ -404,14 +418,9 @@
 
 
 <!-- Bootstrap JavaScript -->
-
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- Custom JavaScript -->
-
 <script src="{% static 'js/main.js' %}"></script>
 
 </body>

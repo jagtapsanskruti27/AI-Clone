@@ -926,3 +926,106 @@ body {
     }
 
 }
+
+/* Notification bell wrapper */
+.notification-container {
+    position: relative;
+    display: inline-block;
+    z-index: 10000;
+}
+
+/* Bell button */
+.notification-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 10px;
+    font-size: 22px;
+    color: inherit;
+    pointer-events: auto;
+}
+
+/* Unread count badge */
+#notificationBadge {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 18px;
+    padding: 2px 5px;
+    border-radius: 20px;
+    background: #dc3545;
+    color: white;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Dropdown panel */
+.notification-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 340px;
+    max-width: calc(100vw - 30px);
+    max-height: 400px;
+    overflow-y: auto;
+    background: white;
+    color: #202938;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    z-index: 10001;
+}
+
+.notification-dropdown[hidden],
+#notificationBadge[hidden] {
+    display: none !important;
+}
+
+/* Dropdown header */
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Each notification */
+.notification-item {
+    padding: 13px 15px;
+    border-bottom: 1px solid #eee;
+    overflow-wrap: anywhere;
+}
+
+.notification-item.unread {
+    background: #f0f4ff;
+}
+
+.notification-item p {
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.notification-item small {
+    display: block;
+    margin-top: 6px;
+    color: #777;
+}
+
+.notification-read-button {
+    margin-top: 8px;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+}
+
+.notification-empty {
+    padding: 15px;
+    color: #777;
+}

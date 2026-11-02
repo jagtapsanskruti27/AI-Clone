@@ -22,6 +22,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from .notifications import create_notification
+
 
 
 from .document_utils import (
@@ -243,6 +245,13 @@ def send_message(request, conversation_id):
         message_type="assistant",
         content=ai_response
     )
+   # Create notification
+    create_notification(
+    user=request.user,
+    title="AI response received",
+    message="Your AI assistant has replied to your message.",
+    notification_type="chat",
+)
 
     # Return AI response to frontend
     return Response(
@@ -367,6 +376,13 @@ def memories(request):
             category=category,
             content=content
         )
+
+        create_notification(
+    user=request.user,
+    title="New memory saved",
+    message="Your AI Clone memory has been saved successfully.",
+    notification_type="memory",
+)
 
         serializer = MemorySerializer(
             memory

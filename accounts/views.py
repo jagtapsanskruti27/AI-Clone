@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from .forms import RegisterForm, ProfileForm
+from chat.notifications import create_notification
 
 def dashboard_view(request):
     if not request.user.is_authenticated:
@@ -83,7 +84,16 @@ def profile_view(request):
         )
 
         if form.is_valid():
+            # Save the profile
             form.save()
+
+            # Create notification after profile is saved
+            create_notification(
+                user=request.user,
+                title="Profile updated",
+                message="Your profile information has been updated successfully.",
+                notification_type="profile",
+            )
 
             messages.success(
                 request,
@@ -91,6 +101,7 @@ def profile_view(request):
             )
 
             return redirect("profile")
+
     else:
         form = ProfileForm(instance=profile)
 
@@ -102,7 +113,6 @@ def profile_view(request):
             "user": request.user,
         }
     )
-
 
 @login_required
 def logout_view(request):
