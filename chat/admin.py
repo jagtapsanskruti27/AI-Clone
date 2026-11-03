@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Conversation, Message, Memory
+from .models import Conversation, Message, Memory, Notification
 
 
 @admin.register(Conversation)
@@ -62,3 +62,11 @@ class MemoryAdmin(admin.ModelAdmin):
         "content",
         "user__username",
     )
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "title", "notification_type", "is_read", "created_at")
+    search_fields = ("user__username", "title", "message")
+    list_filter = ("notification_type", "is_read", "created_at")
+    ordering = ("-created_at",)

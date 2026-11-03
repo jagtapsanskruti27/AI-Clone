@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import documents_api
 from . import views
+from .admin_views import admin_dashboard
 from .views import AnalyticsView, NotificationListView, NotificationMarkReadView,  NotificationUnreadCountView
 
 
@@ -90,6 +91,8 @@ path(
     NotificationUnreadCountView.as_view(),
     name="notification-unread-count"
 ),
+
+path("admin-dashboard/", admin_dashboard, name="admin-dashboard"),
 
 
 ]

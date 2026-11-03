@@ -2,6 +2,8 @@ from pathlib import Path
 from openai import OpenAI
 from django.conf import settings
 
+import logging
+
 from rest_framework.views import APIView
 
 from .analytics import get_user_analytics
@@ -19,7 +21,7 @@ from django.contrib.auth.decorators import login_required
 
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 
 from .notifications import create_notification
@@ -30,6 +32,8 @@ from .document_utils import (
     validate_document,
     extract_document_text,
 )
+
+logger = logging.getLogger(__name__)
 
 def save_detected_memory(user, message):
     """
@@ -177,12 +181,25 @@ def send_message(request, conversation_id):
         )
 
     # Get message from request
-    content = request.data.get("content", "").strip()
+        content = request.data.get("content", "")
 
-    # Check for empty message
+    if not isinstance(content, str):
+        return Response(
+            {"error": "Message must be text."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    content = content.strip()
+
     if not content:
         return Response(
             {"error": "Message cannot be empty."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if len(content) > 5000:
+        return Response(
+            {"error": "Message must be 5000 characters or fewer."},
             status=status.HTTP_400_BAD_REQUEST
         )
 
