@@ -15,7 +15,7 @@ from .models import Document, ImageDocument, Notification
 from .serializers import NotificationSerializer
 from .image_utils import validate_image
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib.auth.decorators import login_required
 
@@ -23,6 +23,8 @@ from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
+
+from chat.ai_tools import generate_tool_prompt
 
 from .notifications import create_notification
 
@@ -900,3 +902,201 @@ class NotificationUnreadCountView(APIView):
         return Response({
             "unread_count": unread_count
         })
+
+
+class AIToolView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        tool_name = request.data.get("tool_name", "")
+        user_input = request.data.get("user_input", "")
+        options = request.data.get("options", {})
+
+        # Validate tool name
+        valid_tools = [
+            "content",
+            "summarizer",
+            "translator",
+            "grammar",
+            "code",
+            "questions",
+        ]
+
+        if tool_name not in valid_tools:
+
+            return Response(
+                {
+                    "success": False,
+                    "error": "Invalid AI tool selected."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate input
+        if not isinstance(user_input, str):
+
+            return Response(
+                {
+                    "success": False,
+                    "error": "Input must be text."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user_input = user_input.strip()
+
+        if not user_input:
+
+            return Response(
+                {
+                    "success": False,
+                    "error": "Please enter some text."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if len(user_input) > 15000:
+
+            return Response(
+                {
+                    "success": False,
+                    "error": "Input cannot exceed 15000 characters."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not isinstance(options, dict):
+
+            return Response(
+                {
+                    "success": False,
+                    "error": "Invalid tool options."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Generate tool prompt
+        tool_prompt = generate_tool_prompt(
+            tool_name,
+            user_input,
+            options
+        )
+
+        if not tool_prompt:
+
+            return Response(
+                {
+                    "success": False,
+                    "error": "Unable to generate tool instructions."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+
+            # Use your existing AI response function
+            ai_response = generate_ai_response(
+                messages=[
+                    {
+                        "role": "user",
+                        "content": tool_prompt
+                    }
+                ],
+                memories=None,
+                user=request.user
+            )
+
+            return Response(
+                {
+                    "success": True,
+                    "tool_name": tool_name,
+                    "result": ai_response
+                },
+                status=status.HTTP_200_OK
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Error while generating AI tool response"
+            )
+
+            return Response(
+                {
+                    "success": False,
+                    "error": "AI tool failed. Please try again."
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+AI_TOOLS = {
+    "content": {
+        "title": "AI Content Generator",
+        "description": "Generate emails, posts, blogs, and other content.",
+        "icon": "bi-pencil-square",
+    },
+
+    "summarizer": {
+        "title": "AI Summarizer",
+        "description": "Summarize long text into clear and simple information.",
+        "icon": "bi-file-text",
+    },
+
+    "translator": {
+        "title": "AI Translator",
+        "description": "Translate text between different languages.",
+        "icon": "bi-translate",
+    },
+
+    "grammar": {
+        "title": "AI Grammar Checker",
+        "description": "Improve grammar, spelling, and punctuation.",
+        "icon": "bi-spellcheck",
+    },
+
+    "code": {
+        "title": "AI Code Assistant",
+        "description": "Generate, explain, debug, and improve code.",
+        "icon": "bi-code-slash",
+    },
+
+    "questions": {
+        "title": "AI Question Generator",
+        "description": "Generate practice questions from any topic.",
+        "icon": "bi-question-circle",
+    },
+}
+
+
+@login_required
+def ai_tools_view(request):
+
+    return render(
+        request,
+        "chat/ai_tools.html"
+    )
+
+
+@login_required
+def ai_tool_page(request, tool_name):
+
+    tool = AI_TOOLS.get(tool_name)
+
+    if not tool:
+        return redirect("ai_tools")
+
+    context = {
+        "tool_name": tool_name,
+        "tool_title": tool["title"],
+        "tool_description": tool["description"],
+        "tool_icon": tool["icon"],
+    }
+
+    return render(
+        request,
+        "chat/ai_tool_detail.html",
+        context
+    )

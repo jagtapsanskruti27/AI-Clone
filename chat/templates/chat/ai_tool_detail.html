@@ -1,0 +1,321 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ tool_title }} | AI Clone{% endblock %}
+
+{% block content %}
+
+<div class="ai-tool-detail-container">
+
+    <a href="{% url 'ai_tools' %}" class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to AI Tools
+    </a>
+
+    <div class="ai-tool-detail-card">
+
+        <div class="tool-detail-header">
+            <div class="tool-icon">
+                <i class="bi {{ tool_icon }}"></i>
+            </div>
+
+            <h1>{{ tool_title }}</h1>
+
+            <p>{{ tool_description }}</p>
+        </div>
+
+        <form id="aiToolForm">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   id="toolName"
+                   value="{{ tool_name }}">
+
+            <!-- Content Generator Options -->
+            {% if tool_name == "content" %}
+
+            <div class="form-group">
+
+                <label>Content Type</label>
+
+                <select name="content_type" class="tool-input">
+
+                    <option value="LinkedIn post">LinkedIn Post</option>
+
+                    <option value="Email">Email</option>
+
+                    <option value="Blog">Blog</option>
+
+                    <option value="Resume objective">Resume Objective</option>
+
+                    <option value="Project description">Project Description</option>
+
+                    <option value="Social media caption">Social Media Caption</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Tone</label>
+
+                <select name="tone" class="tool-input">
+
+                    <option value="professional">Professional</option>
+
+                    <option value="friendly">Friendly</option>
+
+                    <option value="formal">Formal</option>
+
+                    <option value="creative">Creative</option>
+
+                </select>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Summarizer Options -->
+            {% if tool_name == "summarizer" %}
+
+            <div class="form-group">
+
+                <label>Summary Length</label>
+
+                <select name="summary_length" class="tool-input">
+
+                    <option value="short">Short</option>
+
+                    <option value="medium" selected>Medium</option>
+
+                    <option value="detailed">Detailed</option>
+
+                </select>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Translator Options -->
+            {% if tool_name == "translator" %}
+
+            <div class="form-group">
+
+                <label>Source Language</label>
+
+                <select name="source_language" class="tool-input">
+
+                    <option value="Auto Detect">Auto Detect</option>
+
+                    <option value="English">English</option>
+
+                    <option value="Marathi">Marathi</option>
+
+                    <option value="Hindi">Hindi</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Target Language</label>
+
+                <select name="target_language" class="tool-input">
+
+                    <option value="Marathi">Marathi</option>
+
+                    <option value="English">English</option>
+
+                    <option value="Hindi">Hindi</option>
+
+                </select>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Code Assistant Options -->
+            {% if tool_name == "code" %}
+
+            <div class="form-group">
+
+                <label>Programming Language</label>
+
+                <select name="programming_language" class="tool-input">
+
+                    <option value="Python">Python</option>
+
+                    <option value="JavaScript">JavaScript</option>
+
+                    <option value="PHP">PHP</option>
+
+                    <option value="Java">Java</option>
+
+                    <option value="C">C</option>
+
+                    <option value="C++">C++</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Code Action</label>
+
+                <select name="code_action" class="tool-input">
+
+                    <option value="generate">Generate Code</option>
+
+                    <option value="explain">Explain Code</option>
+
+                    <option value="debug">Debug Code</option>
+
+                    <option value="improve">Improve Code</option>
+
+                </select>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Question Generator Options -->
+            {% if tool_name == "questions" %}
+
+            <div class="form-group">
+
+                <label>Question Type</label>
+
+                <select name="question_type" class="tool-input">
+
+                    <option value="MCQ">MCQ</option>
+
+                    <option value="Short Answer">Short Answer</option>
+
+                    <option value="Long Answer">Long Answer</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Number of Questions</label>
+
+                <select name="number_of_questions" class="tool-input">
+
+                    <option value="5">5</option>
+
+                    <option value="10">10</option>
+
+                    <option value="15">15</option>
+
+                </select>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Main Input -->
+            <div class="form-group">
+
+                <label>
+                    {% if tool_name == "summarizer" %}
+                        Enter Text to Summarize
+                    {% elif tool_name == "translator" %}
+                        Enter Text to Translate
+                    {% elif tool_name == "grammar" %}
+                        Enter Text to Correct
+                    {% elif tool_name == "code" %}
+                        Describe Your Programming Task
+                    {% elif tool_name == "questions" %}
+                        Enter Topic or Study Material
+                    {% else %}
+                        Enter Your Topic
+                    {% endif %}
+                </label>
+
+                <textarea
+                    id="toolInput"
+                    class="tool-input"
+                    rows="7"
+                    maxlength="15000"
+                    placeholder="Enter your text here..."
+                    required
+                ></textarea>
+
+            </div>
+
+
+            <!-- Generate Button -->
+            <button type="submit"
+                    id="generateToolBtn"
+                    class="generate-tool-btn">
+
+                <i class="bi bi-stars"></i>
+                Generate
+
+            </button>
+
+        </form>
+
+
+        <!-- Loading -->
+        <div id="toolLoading" class="tool-loading" hidden>
+
+            <div class="loading-spinner"></div>
+
+            <p>AI is working on your request...</p>
+
+        </div>
+
+
+        <!-- Result -->
+        <div id="toolResultSection" hidden>
+
+            <div class="result-header">
+
+                <h3>AI Result</h3>
+
+                <button type="button"
+                        id="copyToolResult"
+                        class="copy-result-btn">
+
+                    <i class="bi bi-copy"></i>
+                    Copy
+
+                </button>
+
+            </div>
+
+            <div id="toolResult" class="tool-result"></div>
+
+        </div>
+
+
+        <!-- Error -->
+        <div id="toolError"
+             class="tool-error"
+             role="alert"
+             hidden>
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet"
+      href="{% static 'css/ai_tools.css' %}">
+
+<script src="{% static 'js/ai_tools.js' %}"></script>
+
+{% endblock %}

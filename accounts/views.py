@@ -3,14 +3,46 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required 
 from django.shortcuts import redirect, render
 
+from chat.models import Conversation, Message, Memory, Document
+
 from .forms import RegisterForm, ProfileForm
 from chat.notifications import create_notification
 
+@login_required
 def dashboard_view(request):
-    if not request.user.is_authenticated:
-        return redirect("login")
 
-    return render(request, "dashboard.html")
+    user = request.user
+
+    # User Dashboard Statistics
+    total_conversations = Conversation.objects.filter(
+        user=user
+    ).count()
+
+    total_messages = Message.objects.filter(
+        conversation__user=user
+    ).count()
+
+    total_memories = Memory.objects.filter(
+        user=user
+    ).count()
+
+    total_documents = Document.objects.filter(
+        user=user
+    ).count()
+
+    context = {
+        "total_conversations": total_conversations,
+        "total_messages": total_messages,
+        "total_memories": total_memories,
+        "total_documents": total_documents,
+    }
+
+    return render(
+        request,
+        "dashboard.html",
+        context
+    )
+
 
 def register_view(request):
     if request.user.is_authenticated:

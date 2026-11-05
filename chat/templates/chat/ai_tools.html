@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI Tools | AI Clone{% endblock %}
+
+{% block content %}
+
+<div class="ai-tools-container">
+
+    <div class="ai-tools-header">
+        <h1>AI Tools</h1>
+        <p>
+            Explore AI-powered tools to help you write,
+            learn, translate, and code.
+        </p>
+    </div>
+
+    <div class="ai-tools-grid">
+
+        <!-- Content Generator -->
+        <div class="ai-tool-card">
+
+            <div class="tool-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+
+            <h3>AI Content Generator</h3>
+
+            <p>
+                Generate emails, LinkedIn posts, blogs,
+                and project descriptions.
+            </p>
+
+            <a href="{% url 'ai_tool_page' 'content' %}"
+               class="tool-button">
+                Open Tool
+            </a>
+
+        </div>
+
+
+        <!-- Summarizer -->
+        <div class="ai-tool-card">
+
+            <div class="tool-icon">
+                <i class="bi bi-file-text"></i>
+            </div>
+
+            <h3>AI Summarizer</h3>
+
+            <p>
+                Summarize long text into clear,
+                easy-to-understand content.
+            </p>
+
+            <a href="{% url 'ai_tool_page' 'summarizer' %}"
+               class="tool-button">
+                Open Tool
+            </a>
+
+        </div>
+
+
+        <!-- Translator -->
+        <div class="ai-tool-card">
+
+            <div class="tool-icon">
+                <i class="bi bi-translate"></i>
+            </div>
+
+            <h3>AI Translator</h3>
+
+            <p>
+                Translate text between English,
+                Marathi, and Hindi.
+            </p>
+
+            <a href="{% url 'ai_tool_page' 'translator' %}"
+               class="tool-button">
+                Open Tool
+            </a>
+
+        </div>
+
+
+        <!-- Grammar Checker -->
+        <div class="ai-tool-card">
+
+            <div class="tool-icon">
+                <i class="bi bi-spellcheck"></i>
+            </div>
+
+            <h3>AI Grammar Checker</h3>
+
+            <p>
+                Correct grammar, spelling,
+                and punctuation.
+            </p>
+
+            <a href="{% url 'ai_tool_page' 'grammar' %}"
+               class="tool-button">
+                Open Tool
+            </a>
+
+        </div>
+
+
+        <!-- Code Assistant -->
+        <div class="ai-tool-card">
+
+            <div class="tool-icon">
+                <i class="bi bi-code-slash"></i>
+            </div>
+
+            <h3>AI Code Assistant</h3>
+
+            <p>
+                Generate, explain, and improve
+                programming code.
+            </p>
+
+            <a href="{% url 'ai_tool_page' 'code' %}"
+               class="tool-button">
+                Open Tool
+            </a>
+
+        </div>
+
+
+        <!-- Question Generator -->
+        <div class="ai-tool-card">
+
+            <div class="tool-icon">
+                <i class="bi bi-question-circle"></i>
+            </div>
+
+            <h3>AI Question Generator</h3>
+
+            <p>
+                Generate MCQs and practice
+                questions from any topic.
+            </p>
+
+            <a href="{% url 'ai_tool_page' 'questions' %}"
+               class="tool-button">
+                Open Tool
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet"
+      href="{% static 'css/ai_tools.css' %}">
+
+{% endblock %}

@@ -1,7 +1,15 @@
 from django.urls import path
 from .views import documents_api
 from . import views
-from .admin_views import admin_dashboard
+from .admin_views import (
+    admin_dashboard,
+    admin_users,
+    admin_active_users,
+    admin_inactive_users,
+    admin_conversations,
+    admin_messages,
+    admin_notifications,
+)
 from .views import AnalyticsView, NotificationListView, NotificationMarkReadView,  NotificationUnreadCountView
 
 
@@ -94,6 +102,67 @@ path(
 
 path("admin-dashboard/", admin_dashboard, name="admin-dashboard"),
 
+
+# ==========================================
+# ADMIN MANAGEMENT URLS
+# ==========================================
+
+path(
+    "admin-users/",
+    admin_users,
+    name="admin_users"
+),
+
+path(
+    "admin-active-users/",
+    admin_active_users,
+    name="admin_active_users"
+),
+
+path(
+    "admin-inactive-users/",
+    admin_inactive_users,
+    name="admin_inactive_users"
+),
+
+path(
+    "admin-conversations/",
+    admin_conversations,
+    name="admin_conversations"
+),
+
+path(
+    "admin-messages/",
+    admin_messages,
+    name="admin_messages"
+),
+
+path(
+    "admin-notifications/",
+    admin_notifications,
+    name="admin_notifications"
+),
+
+
+ path(
+        "ai-tools/",
+        views.ai_tools_view,
+        name="ai_tools"
+    ),
+
+    # AI Tools API — keep this BEFORE the dynamic tool page
+    path(
+        "ai-tools/generate/",
+        views.AIToolView.as_view(),
+        name="ai_tools_api"
+    ),
+
+    # Individual tool pages
+    path(
+        "ai-tools/<str:tool_name>/",
+        views.ai_tool_page,
+        name="ai_tool_page"
+    ),
 
 ]
 

@@ -39,412 +39,131 @@
     <div class="row g-4 dashboard-stats">
 
 
-        <!-- Conversations -->
+       
+<!-- Conversations -->
 
-        <div class="col-12 col-sm-6 col-xl-3">
+<div class="col-12 col-sm-6 col-xl-3">
 
-            <div class="stat-card">
+    <a href="{% url 'chat_page' %}" class="dashboard-card-link">
 
-                <div class="stat-icon">
-                    <i class="bi bi-chat-dots"></i>
-                </div>
+        <div class="stat-card">
 
-                <div class="stat-content">
+            <div class="stat-icon">
+                <i class="bi bi-chat-dots"></i>
+            </div>
 
-                    <p>
-                        Conversations
-                    </p>
+            <div class="stat-content">
 
-                    <h2>
-                        0
-                    </h2>
+                <p>Conversations</p>
 
-                    <span>
-                        Total conversations
-                    </span>
+                <h2>{{ total_conversations }}</h2>
 
-                </div>
+                <span>Total conversations</span>
 
             </div>
 
         </div>
 
+    </a>
+
+</div>
 
 
-        <!-- Messages -->
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        
 
-            <div class="stat-card">
+<!-- Messages -->
 
-                <div class="stat-icon">
-                    <i class="bi bi-chat-left-text"></i>
-                </div>
+<div class="col-12 col-sm-6 col-xl-3">
 
-                <div class="stat-content">
+    <a href="{% url 'chat_page' %}" class="dashboard-card-link">
 
-                    <p>
-                        Messages
-                    </p>
+        <div class="stat-card">
 
-                    <h2>
-                        0
-                    </h2>
+            <div class="stat-icon">
+                <i class="bi bi-chat-left-text"></i>
+            </div>
 
-                    <span>
-                        Messages exchanged
-                    </span>
+            <div class="stat-content">
 
-                </div>
+                <p>Messages</p>
+
+                <h2>{{ total_messages }}</h2>
+
+                <span>Messages exchanged</span>
 
             </div>
 
         </div>
 
+    </a>
+
+</div>
 
 
-        <!-- Memories -->
 
-        <div class="col-12 col-sm-6 col-xl-3">
 
-            <div class="stat-card">
+       
 
-                <div class="stat-icon">
-                    <i class="bi bi-memory"></i>
-                </div>
+<!-- Memories -->
 
-                <div class="stat-content">
+<div class="col-12 col-sm-6 col-xl-3">
 
-                    <p>
-                        Memories
-                    </p>
+    <a href="{% url 'memories_page' %}" class="dashboard-card-link">
 
-                    <h2>
-                        0
-                    </h2>
+        <div class="stat-card">
 
-                    <span>
-                        Saved memories
-                    </span>
+            <div class="stat-icon">
+                <i class="bi bi-memory"></i>
+            </div>
 
-                </div>
+            <div class="stat-content">
+
+                <p>Memories</p>
+
+                <h2>{{ total_memories }}</h2>
+
+                <span>Saved memories</span>
 
             </div>
 
         </div>
 
+    </a>
 
+</div>
 
-        <!-- Documents -->
+       
 
-        <div class="col-12 col-sm-6 col-xl-3">
+<!-- Documents -->
 
-            <div class="stat-card">
+<div class="col-12 col-sm-6 col-xl-3">
 
-                <div class="stat-icon">
-                    <i class="bi bi-file-earmark-text"></i>
-                </div>
+    <a href="{% url 'documents_page' %}" class="dashboard-card-link">
 
-                <div class="stat-content">
+        <div class="stat-card">
 
-                    <p>
-                        Documents
-                    </p>
+            <div class="stat-icon">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
 
-                    <h2>
-                        0
-                    </h2>
+            <div class="stat-content">
 
-                    <span>
-                        Uploaded documents
-                    </span>
+                <p>Documents</p>
 
-                </div>
+                <h2>{{ total_documents }}</h2>
+
+                <span>Uploaded documents</span>
 
             </div>
 
         </div>
 
-    </div>
+    </a>
 
+</div>
 
 
-    <!-- =========================
-         QUICK START
-    ========================== -->
-
-    <div class="quick-start-card">
-
-        <div class="quick-start-content">
-
-            <div class="quick-start-icon">
-
-                <i class="bi bi-stars"></i>
-
-            </div>
-
-
-            <div>
-
-                <h3>
-                    Start a conversation
-                </h3>
-
-                <p>
-                    Ask your AI assistant questions, generate content,
-                    analyze documents, or get personalized help.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <a
-            href="#"
-            class="btn quick-start-button"
-        >
-
-            <i class="bi bi-plus-lg"></i>
-
-            New Chat
-
-        </a>
-
-    </div>
-
-
-
-    <!-- =========================
-         FEATURES
-    ========================== -->
-
-    <div class="section-heading">
-
-        <div>
-
-            <h2>
-                AI Features
-            </h2>
-
-            <p>
-                Explore the capabilities of your intelligent assistant.
-            </p>
-
-        </div>
-
-    </div>
-
-
-
-    <div class="row g-4">
-
-
-        <!-- AI Personality -->
-
-        <div class="col-12 col-md-6 col-xl-4">
-
-            <div class="feature-card">
-
-                <div class="feature-icon">
-                    <i class="bi bi-person-gear"></i>
-                </div>
-
-                <h4>
-                    AI Personality
-                </h4>
-
-                <p>
-                    Customize how your AI assistant communicates
-                    and responds to you.
-                </p>
-
-                <span class="feature-status">
-                    Coming soon
-                </span>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- Memory -->
-
-        <div class="col-12 col-md-6 col-xl-4">
-
-            <div class="feature-card">
-
-                <div class="feature-icon">
-                    <i class="bi bi-memory"></i>
-                </div>
-
-                <h4>
-                    AI Memory
-                </h4>
-
-                <p>
-                    Save important information and use it to provide
-                    personalized responses.
-                </p>
-
-                <span class="feature-status">
-                    Coming soon
-                </span>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- Documents -->
-
-        <div class="col-12 col-md-6 col-xl-4">
-
-            <div class="feature-card">
-
-                <div class="feature-icon">
-                    <i class="bi bi-file-earmark-text"></i>
-                </div>
-
-                <h4>
-                    Document Analysis
-                </h4>
-
-                <p>
-                    Upload documents and allow your AI assistant
-                    to understand and analyze them.
-                </p>
-
-                <span class="feature-status">
-                    Coming soon
-                </span>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- Voice -->
-
-        <div class="col-12 col-md-6 col-xl-4">
-
-            <div class="feature-card">
-
-                <div class="feature-icon">
-                    <i class="bi bi-mic"></i>
-                </div>
-
-                <h4>
-                    Voice Assistant
-                </h4>
-
-                <p>
-                    Interact with your AI assistant using voice
-                    commands and speech.
-                </p>
-
-                <span class="feature-status">
-                    Coming soon
-                </span>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- AI Tools -->
-
-        <div class="col-12 col-md-6 col-xl-4">
-
-            <div class="feature-card">
-
-                <div class="feature-icon">
-                    <i class="bi bi-tools"></i>
-                </div>
-
-                <h4>
-                    AI Tools
-                </h4>
-
-                <p>
-                    Use intelligent tools for content generation,
-                    summarization, and other tasks.
-                </p>
-
-                <span class="feature-status">
-                    Coming soon
-                </span>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- Analytics -->
-
-        <div class="col-12 col-md-6 col-xl-4">
-
-            <div class="feature-card">
-
-                <div class="feature-icon">
-                    <i class="bi bi-bar-chart"></i>
-                </div>
-
-                <h4>
-                    Analytics
-                </h4>
-
-                <p>
-                    Track your conversations, usage, and interaction
-                    with your AI assistant.
-                </p>
-
-                <span class="feature-status">
-                    Coming soon
-                </span>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- =========================
-         PROJECT INFORMATION
-    ========================== -->
-
-    <div class="project-info-card">
-
-        <div>
-
-            <h3>
-                AI Clone
-            </h3>
-
-            <p>
-                A personalized intelligent virtual assistant built
-                using Django, Python, REST APIs, and AI technology.
-            </p>
-
-        </div>
-
-        <div class="project-tech">
-
-            <span>Python</span>
-            <span>Django</span>
-            <span>REST API</span>
-            <span>AI</span>
-
-        </div>
-
-    </div>
 
    
 {% endblock %}

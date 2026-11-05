@@ -1029,3 +1029,68 @@ body {
     padding: 15px;
     color: #777;
 }
+
+
+/* Dashboard clickable statistic cards */
+
+.dashboard-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+}
+
+.dashboard-card-link .stat-card {
+    height: 100%;
+    cursor: pointer;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.dashboard-card-link:hover .stat-card {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-card-link:hover {
+    color: inherit;
+}
+
+.dashboard-card-link:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 4px;
+    border-radius: 10px;
+}
+
+
+/* =================================
+   ADMIN DASHBOARD CLICKABLE CARDS
+================================= */
+
+.admin-card-link {
+    display: block;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+.admin-stat-card {
+    height: 100%;
+    cursor: pointer;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.admin-card-link:hover {
+    color: inherit;
+}
+
+.admin-card-link:hover .admin-stat-card {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.admin-card-link:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 4px;
+}

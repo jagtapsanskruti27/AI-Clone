@@ -1,0 +1,255 @@
+
+/* AI Tools Dashboard */
+
+.ai-tools-container {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #e8eaf0;
+}
+
+.ai-tools-header {
+    margin-bottom: 30px;
+}
+
+.ai-tools-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.ai-tools-header p {
+    color: #a5adbd;
+    margin-top: 10px;
+}
+
+.ai-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.ai-tool-card {
+    background: #171c2b;
+    border: 1px solid #2c3448;
+    border-radius: 14px;
+    padding: 25px;
+    transition: 0.2s ease;
+}
+
+.ai-tool-card:hover {
+    border-color: #8b5cf6;
+    transform: translateY(-4px);
+}
+
+.tool-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(124, 58, 237, 0.15);
+    color: #a78bfa;
+    border-radius: 12px;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.ai-tool-card h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.ai-tool-card p {
+    font-size: 14px;
+    color: #a5adbd;
+    line-height: 1.6;
+    min-height: 65px;
+}
+
+.tool-button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 10px 18px;
+    background: #7c3aed;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.tool-button:hover {
+    background: #6d28d9;
+    color: #ffffff;
+}
+
+
+/* Individual Tool Page */
+
+.ai-tool-detail-container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+    color: #e8eaf0;
+}
+
+.back-link {
+    display: inline-block;
+    color: #a78bfa;
+    text-decoration: none;
+    margin-bottom: 25px;
+}
+
+.ai-tool-detail-card {
+    background: #171c2b;
+    border: 1px solid #2c3448;
+    border-radius: 16px;
+    padding: 30px;
+}
+
+.tool-detail-header {
+    margin-bottom: 30px;
+}
+
+.tool-detail-header h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.tool-detail-header p {
+    color: #a5adbd;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.tool-input {
+    width: 100%;
+    background: #101522;
+    color: #ffffff;
+    border: 1px solid #343d52;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+}
+
+.tool-input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+}
+
+textarea.tool-input {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.generate-tool-btn {
+    background: #7c3aed;
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.generate-tool-btn:hover {
+    background: #6d28d9;
+}
+
+.generate-tool-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Loading */
+
+.tool-loading {
+    margin-top: 25px;
+    text-align: center;
+    color: #a5adbd;
+}
+
+.loading-spinner {
+    width: 35px;
+    height: 35px;
+    border: 4px solid #343d52;
+    border-top-color: #8b5cf6;
+    border-radius: 50%;
+    animation: tool-spin 0.8s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes tool-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Result */
+
+#toolResultSection {
+    margin-top: 35px;
+    border-top: 1px solid #343d52;
+    padding-top: 25px;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.copy-result-btn {
+    background: #252d40;
+    color: #ffffff;
+    border: 1px solid #343d52;
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.tool-result {
+    background: #101522;
+    border: 1px solid #343d52;
+    border-radius: 10px;
+    padding: 20px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tool-error {
+    margin-top: 20px;
+    color: #f87171;
+}
+
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+    .ai-tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .ai-tools-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-tool-detail-card {
+        padding: 20px;
+    }
+}

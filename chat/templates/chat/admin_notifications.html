@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>All Notifications</h2>
+
+        <a href="{% url 'admin-dashboard' %}" class="btn btn-secondary">
+            Back to Admin Dashboard
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            {% if notifications %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Title</th>
+                            <th>Message</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for notification in notifications %}
+                        <tr>
+                            <td>{{ notification.id }}</td>
+                            <td>{{ notification.user.username }}</td>
+                            <td>{{ notification.title }}</td>
+                            <td>{{ notification.message|truncatechars:80 }}</td>
+                            <td>{{ notification.notification_type }}</td>
+                            <td>
+                                {% if notification.is_read %}
+                                    <span class="badge bg-success">Read</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Unread</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ notification.created_at|date:"d M Y, h:i A" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+                <p class="text-muted">No notifications found.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
