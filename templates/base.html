@@ -156,226 +156,155 @@
 <div class="app-container">
 
 
-    <!-- =========================
-         SIDEBAR
-    ========================= -->
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
 
-    <aside class="sidebar" id="sidebar">
+    <div class="sidebar-content">
 
-        <div class="sidebar-content">
+        <!-- New Chat -->
+        <a href="{% url 'chat_page' %}"
+           class="sidebar-link new-chat">
+
+            <i class="bi bi-plus-lg"></i>
+            <span>New Chat</span>
+
+        </a>
 
 
-            <!-- New Chat -->
+        <!-- Main Section -->
+        <div class="sidebar-section">
 
-            <a
-                href="#"
-                class="sidebar-link new-chat"
-            >
+            <div class="sidebar-title">Main</div>
 
-                <i class="bi bi-plus-lg"></i>
+            <a href="{% url 'chat_page' %}"
+               class="sidebar-link">
 
-                <span>
-                    New Chat
-                </span>
+                <i class="bi bi-chat-dots"></i>
+                <span>Chat</span>
 
             </a>
 
+            <a href="{% url 'chat_page' %}"
+               class="sidebar-link">
 
-            <!-- Main Section -->
+                <i class="bi bi-clock-history"></i>
+                <span>Chat History</span>
 
-            <div class="sidebar-section">
-
-                <div class="sidebar-title">
-                    Main
-                </div>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link active"
-                >
-
-                    <i class="bi bi-chat-dots"></i>
-
-                    <span>
-                        Chat
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-clock-history"></i>
-
-                    <span>
-                        Chat History
-                    </span>
-
-                </a>
-
-            </div>
-
-
-            <!-- AI Section -->
-
-            <div class="sidebar-section">
-
-                <div class="sidebar-title">
-                    AI Features
-                </div>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-person-gear"></i>
-
-                    <span>
-                        AI Personality
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-memory"></i>
-
-                    <span>
-                        Memory
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-file-earmark-text"></i>
-
-                    <span>
-                        Documents
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-tools"></i>
-
-                    <span>
-                        AI Tools
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-mic"></i>
-
-                    <span>
-                        Voice Assistant
-                    </span>
-
-                </a>
-
-            </div>
-
-
-            <!-- Account Section -->
-
-            <div class="sidebar-section">
-
-                <div class="sidebar-title">
-                    Account
-                </div>
-
-
-                <a
-                    href="{% url 'profile' %}"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-person-circle"></i>
-
-                    <span>
-                        Profile
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-bar-chart"></i>
-
-                    <span>
-                        Analytics
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="sidebar-link"
-                >
-
-                    <i class="bi bi-gear"></i>
-
-                    <span>
-                        Settings
-                    </span>
-
-                </a>
-
-            </div>
-
-
-            <!-- Sidebar Bottom -->
-
-            <div class="sidebar-bottom">
-
-                <a
-                    href="{% url 'logout' %}"
-                    class="sidebar-link logout-link"
-                >
-
-                    <i class="bi bi-box-arrow-right"></i>
-
-                    <span>
-                        Logout
-                    </span>
-
-                </a>
-
-            </div>
+            </a>
 
         </div>
 
-    </aside>
+
+        <!-- AI Features -->
+        <div class="sidebar-section">
+
+            <div class="sidebar-title">AI Features</div>
+
+            <!-- Memory -->
+            <a href="{% url 'memories_page' %}"
+               class="sidebar-link">
+
+                <i class="bi bi-memory"></i>
+                <span>Memory</span>
+
+            </a>
+
+            <!-- Documents -->
+            <a href="{% url 'documents_page' %}"
+               class="sidebar-link">
+
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Documents</span>
+
+            </a>
+
+            <!-- Images -->
+            <a href="{% url 'images_page' %}"
+               class="sidebar-link">
+
+                <i class="bi bi-image"></i>
+                <span>Image Understanding</span>
+
+            </a>
+
+            <!-- These features need their own frontend URLs -->
+            <a href="#"
+               class="sidebar-link">
+
+                <i class="bi bi-person-gear"></i>
+                <span>AI Personality</span>
+
+            </a>
+
+            <a href="#"
+               class="sidebar-link">
+
+                <i class="bi bi-tools"></i>
+                <span>AI Tools</span>
+
+            </a>
+
+            <a href="#"
+               class="sidebar-link">
+
+                <i class="bi bi-mic"></i>
+                <span>Voice Assistant</span>
+
+            </a>
+
+        </div>
+
+
+        <!-- Account Section -->
+        <div class="sidebar-section">
+
+            <div class="sidebar-title">Account</div>
+
+            <a href="{% url 'profile' %}"
+               class="sidebar-link">
+
+                <i class="bi bi-person-circle"></i>
+                <span>Profile</span>
+
+            </a>
+
+            <a href="{% url 'analytics' %}"
+               class="sidebar-link">
+
+                <i class="bi bi-bar-chart"></i>
+                <span>Analytics</span>
+
+            </a>
+
+            <!-- Settings page not yet registered -->
+            <a href="#"
+               class="sidebar-link">
+
+                <i class="bi bi-gear"></i>
+                <span>Settings</span>
+
+            </a>
+
+        </div>
+
+
+        <!-- Sidebar Bottom -->
+        <div class="sidebar-bottom">
+
+            <a href="{% url 'logout' %}"
+               class="sidebar-link logout-link">
+
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</aside>
+
 
 
     <!-- =========================
