@@ -1,169 +1,212 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}
     Dashboard - AI Clone
 {% endblock %}
 
-
 {% block content %}
+
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 
 <div class="dashboard-container">
 
+    <!-- WELCOME SECTION -->
+    <section class="dashboard-header">
 
-    <!-- =========================
-         WELCOME SECTION
-    ========================== -->
-
-    <div class="dashboard-header">
-
-        <div>
+        <div class="welcome-content">
+            <span class="welcome-label">
+                YOUR PERSONAL AI SPACE
+            </span>
 
             <h1 class="dashboard-title">
-                Welcome back, {{ request.user.username }} 👋
+                Welcome back, {{ request.user.username }}
+                <span class="welcome-wave">👋</span>
             </h1>
 
             <p class="dashboard-subtitle">
                 Your personalized intelligent virtual assistant.
+                Everything you need, beautifully organized.
             </p>
+        </div>
+
+        <div class="welcome-decoration">
+            <i class="bi bi-stars"></i>
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS SECTION -->
+    <section class="dashboard-stats-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">YOUR ACTIVITY</span>
+                <h2>Workspace Overview</h2>
+                <p>A quick look at your AI workspace.</p>
+            </div>
+
+            <span class="overview-badge">
+                <i class="bi bi-circle-fill"></i>
+                Your Workspace
+            </span>
+        </div>
+
+
+        <div class="row g-4 dashboard-stats">
+
+            <!-- CONVERSATIONS -->
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <a href="{% url 'chat_page' %}"
+                   class="dashboard-card-link">
+
+                    <div class="stat-card">
+
+                        <div class="stat-card-top">
+
+                            <div class="stat-icon icon-green">
+                                <i class="bi bi-chat-dots"></i>
+                            </div>
+
+                            <span class="stat-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                        <div class="stat-content">
+                            <p>Conversations</p>
+
+                            <h2>{{ total_conversations }}</h2>
+
+                            <span>
+                                Total conversations
+                            </span>
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- MESSAGES -->
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <a href="{% url 'chat_page' %}"
+                   class="dashboard-card-link">
+
+                    <div class="stat-card">
+
+                        <div class="stat-card-top">
+
+                            <div class="stat-icon icon-sage">
+                                <i class="bi bi-chat-left-text"></i>
+                            </div>
+
+                            <span class="stat-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                        <div class="stat-content">
+                            <p>Messages</p>
+
+                            <h2>{{ total_messages }}</h2>
+
+                            <span>
+                                Messages exchanged
+                            </span>
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- MEMORIES -->
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <a href="{% url 'memories_page' %}"
+                   class="dashboard-card-link">
+
+                    <div class="stat-card">
+
+                        <div class="stat-card-top">
+
+                            <div class="stat-icon icon-sand">
+                                <i class="bi bi-memory"></i>
+                            </div>
+
+                            <span class="stat-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                        <div class="stat-content">
+                            <p>Memories</p>
+
+                            <h2>{{ total_memories }}</h2>
+
+                            <span>
+                                Saved memories
+                            </span>
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- DOCUMENTS -->
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <a href="{% url 'documents_page' %}"
+                   class="dashboard-card-link">
+
+                    <div class="stat-card">
+
+                        <div class="stat-card-top">
+
+                            <div class="stat-icon icon-green">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+
+                            <span class="stat-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                        <div class="stat-content">
+                            <p>Documents</p>
+
+                            <h2>{{ total_documents }}</h2>
+
+                            <span>
+                                Uploaded documents
+                            </span>
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
 
         </div>
 
-    </div>
-
-
-
-    <!-- =========================
-         STATISTICS
-    ========================== -->
-
-    <div class="row g-4 dashboard-stats">
-
-
-       
-<!-- Conversations -->
-
-<div class="col-12 col-sm-6 col-xl-3">
-
-    <a href="{% url 'chat_page' %}" class="dashboard-card-link">
-
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                <i class="bi bi-chat-dots"></i>
-            </div>
-
-            <div class="stat-content">
-
-                <p>Conversations</p>
-
-                <h2>{{ total_conversations }}</h2>
-
-                <span>Total conversations</span>
-
-            </div>
-
-        </div>
-
-    </a>
+    </section>
 
 </div>
 
-
-
-        
-
-<!-- Messages -->
-
-<div class="col-12 col-sm-6 col-xl-3">
-
-    <a href="{% url 'chat_page' %}" class="dashboard-card-link">
-
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                <i class="bi bi-chat-left-text"></i>
-            </div>
-
-            <div class="stat-content">
-
-                <p>Messages</p>
-
-                <h2>{{ total_messages }}</h2>
-
-                <span>Messages exchanged</span>
-
-            </div>
-
-        </div>
-
-    </a>
-
-</div>
-
-
-
-
-       
-
-<!-- Memories -->
-
-<div class="col-12 col-sm-6 col-xl-3">
-
-    <a href="{% url 'memories_page' %}" class="dashboard-card-link">
-
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                <i class="bi bi-memory"></i>
-            </div>
-
-            <div class="stat-content">
-
-                <p>Memories</p>
-
-                <h2>{{ total_memories }}</h2>
-
-                <span>Saved memories</span>
-
-            </div>
-
-        </div>
-
-    </a>
-
-</div>
-
-       
-
-<!-- Documents -->
-
-<div class="col-12 col-sm-6 col-xl-3">
-
-    <a href="{% url 'documents_page' %}" class="dashboard-card-link">
-
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                <i class="bi bi-file-earmark-text"></i>
-            </div>
-
-            <div class="stat-content">
-
-                <p>Documents</p>
-
-                <h2>{{ total_documents }}</h2>
-
-                <span>Uploaded documents</span>
-
-            </div>
-
-        </div>
-
-    </a>
-
-</div>
-
-
-
-   
 {% endblock %}

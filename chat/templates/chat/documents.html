@@ -1,234 +1,1037 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Document Analysis | AI Clone</title>
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+
+    <style>
+
+        :root {
+            --forest: #263525;
+            --forest-dark: #1c291d;
+            --green: #536b4f;
+            --green-light: #e8eee3;
+            --cream: #f5f3eb;
+            --white: #ffffff;
+            --text: #303a2f;
+            --muted: #858b7e;
+            --border: #e5e6dc;
+            --danger: #b94b43;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--cream);
+            color: var(--text);
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .main-container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.8px;
+            color: var(--forest);
+            margin-bottom: 9px;
+        }
+
+        .page-header p {
+            font-size: 14px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .header-badge {
+            background: var(--green-light);
+            color: var(--forest);
+            padding: 12px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* SECTION CARDS */
+
+        .section-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(38, 53, 37, 0.045);
+        }
+
+        .section-title {
+            color: var(--forest);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 23px;
+        }
+
+        .section-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 43px;
+            height: 43px;
+            border-radius: 11px;
+            background: var(--green-light);
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        /* UPLOAD SECTION */
+
+        .upload-area {
+            border: 2px dashed #cbd4c5;
+            border-radius: 12px;
+            padding: 35px 20px;
+            background: #fafbf8;
+            text-align: center;
+            transition: 0.25s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--green);
+            background: #f5f8f2;
+        }
+
+        .upload-icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area h5 {
+            font-size: 15px;
+            font-weight: 650;
+            color: var(--forest);
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .file-input {
+            max-width: 450px;
+            margin: auto;
+            font-size: 13px;
+            border-color: var(--border);
+            background: white;
+        }
+
+        .file-input:focus,
+        .question-input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(83, 107, 79, 0.10);
+        }
+
+        .primary-btn {
+            background: var(--forest);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .primary-btn:hover {
+            background: var(--green);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* DOCUMENT LIST */
+
+        .document-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            width: 100%;
+            padding: 16px;
+            text-align: left;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #fff;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .document-item:hover {
+            border-color: var(--green);
+            background: #f8faf5;
+        }
+
+        .document-item.active {
+            border: 1.5px solid var(--green);
+            background: var(--green-light);
+        }
+
+        .document-file-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #f7e9e6;
+            color: #a34b40;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .document-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .document-title {
+            color: var(--forest);
+            font-size: 13px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+            margin-bottom: 5px;
+        }
+
+        .document-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .document-check {
+            color: var(--green);
+            font-weight: bold;
+            display: none;
+        }
+
+        .document-item.active .document-check {
+            display: block;
+        }
+
+        /* QUESTION SECTION */
+
+        .selected-document {
+            background: var(--green-light);
+            border: 1px solid #dbe5d5;
+            color: var(--forest);
+            border-radius: 9px;
+            padding: 13px 15px;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .question-label {
+            color: var(--forest);
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 9px;
+        }
+
+        .question-input {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 14px;
+            font-size: 13px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .ask-btn {
+            background: var(--forest);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .ask-btn:hover:not(:disabled) {
+            background: var(--green);
+        }
+
+        .ask-btn:disabled {
+            background: #a5aea0;
+            cursor: not-allowed;
+        }
+
+        /* ANSWER */
+
+        .answer-box {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .answer-box.visible {
+            display: block;
+        }
+
+        .answer-heading {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--forest);
+            margin-bottom: 12px;
+        }
+
+        .answer-content {
+            background: #f8faf5;
+            border: 1px solid #dfe6d9;
+            border-radius: 11px;
+            padding: 20px;
+            color: #465044;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .status-message {
+            margin-top: 14px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .success {
+            color: #477449;
+        }
+
+        .error {
+            color: var(--danger);
+        }
+
+        .loading {
+            color: var(--green);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            border: 1px dashed #cbd4c5;
+            border-radius: 11px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 700px) {
+
+            body {
+                padding: 25px 14px;
+            }
+
+            .page-header h1 {
+                font-size: 26px;
+            }
+
+            .section-card {
+                padding: 21px;
+            }
+
+            .document-list {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
 </head>
-<body class="bg-light">
-<div class="container py-5">
-    <h2>Document Upload and Analysis</h2>
-    <p class="text-secondary">
-        Upload a PDF or TXT file and ask questions about its contents.
-    </p>
 
-    <div class="card p-4 mb-4">
-        <h5>Upload a document</h5>
+<body>
 
-        <form id="upload-form">
-            {% csrf_token %}
-            <input
-                type="file"
-                id="document-file"
-                class="form-control mb-3"
-                accept=".pdf,.txt"
-                required
-            >
-            <button class="btn btn-primary" type="submit">
-                Upload Document
-            </button>
-        </form>
+<div class="main-container">
 
-        <p id="upload-status" class="mt-3 mb-0"></p>
-    </div>
+    <!-- PAGE HEADER -->
 
-    <div class="card p-4 mb-4">
-        <h5>Your documents</h5>
-        <div id="document-list">
-            <p class="text-secondary">Loading documents...</p>
+    <div class="page-header">
+
+        <div>
+
+            <h1>Document Analysis</h1>
+
+            <p>
+                Upload documents, explore their contents and get intelligent answers from your AI Clone.
+            </p>
+
         </div>
+
+        <div class="header-badge">
+            ✦ AI Powered Analysis
+        </div>
+
     </div>
 
-    <div class="card p-4">
-        <h5>Ask about a document</h5>
 
-        <p id="selected-document" class="text-secondary">
-            Select a document above.
+    <!-- UPLOAD DOCUMENT -->
+
+    <div class="section-card">
+
+        <div class="section-icon">📄</div>
+
+        <h2 class="section-title">
+            Upload a Document
+        </h2>
+
+        <p class="section-description">
+            Add your PDF or TXT documents to let your AI assistant
+            understand and analyze their content.
         </p>
 
-        <form id="question-form">
+
+        <form id="upload-form">
+
             {% csrf_token %}
+
+            <div class="upload-area">
+
+                <div class="upload-icon">📁</div>
+
+                <h5>Choose a document to upload</h5>
+
+                <p>
+                    Supported formats: PDF and TXT
+                </p>
+
+                <input
+                    type="file"
+                    id="document-file"
+                    class="form-control file-input mb-3"
+                    accept=".pdf,.txt,application/pdf,text/plain"
+                    required
+                >
+
+                <button
+                    class="primary-btn"
+                    id="upload-button"
+                    type="submit"
+                >
+                    ↑ Upload Document
+                </button>
+
+            </div>
+
+        </form>
+
+        <p
+            id="upload-status"
+            class="status-message"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+    </div>
+
+
+    <!-- DOCUMENT LIBRARY -->
+
+    <div class="section-card">
+
+        <div class="section-icon">📚</div>
+
+        <h2 class="section-title">
+            Your Documents
+        </h2>
+
+        <p class="section-description">
+            Select a document from your collection to start
+            asking questions about its contents.
+        </p>
+
+
+        <div id="document-list" class="document-list">
+
+            <div class="empty-state">
+                Loading your documents...
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASK AI -->
+
+    <div class="section-card">
+
+        <div class="section-icon">✧</div>
+
+        <h2 class="section-title">
+            Ask Your AI Assistant
+        </h2>
+
+        <p class="section-description">
+            Ask questions, summarize information or understand
+            specific sections of your uploaded document.
+        </p>
+
+
+        <div
+            id="selected-document"
+            class="selected-document"
+            role="status"
+        >
+            No document selected. Please select a document above.
+        </div>
+
+
+        <form id="question-form">
+
+            {% csrf_token %}
+
+            <label
+                for="document-question"
+                class="question-label"
+            >
+                Your Question
+            </label>
+
             <textarea
                 id="document-question"
-                class="form-control mb-3"
-                rows="3"
-                placeholder="Ask a question about your document..."
+                class="form-control question-input mb-3"
+                rows="4"
+                placeholder="Example: Summarize this document and explain its key points..."
                 required
             ></textarea>
 
+
             <button
-                class="btn btn-success"
+                class="ask-btn"
                 id="ask-button"
                 type="submit"
                 disabled
             >
-                Ask AI
+                ✦ Ask AI
             </button>
+
         </form>
 
-        <div id="answer" class="mt-4"></div>
+
+        <div
+            id="answer"
+            class="answer-box"
+            aria-live="polite"
+        >
+
+            <h5 class="answer-heading">
+                AI Response
+            </h5>
+
+            <div
+                id="answer-content"
+                class="answer-content"
+            ></div>
+
+        </div>
+
     </div>
+
 </div>
 
+
 <script>
-    const uploadUrl = "/api/documents/list/";
-    let selectedDocumentId = null;
 
-    function getCsrfToken() {
-        return document.querySelector(
-            "[name=csrfmiddlewaretoken]"
-        ).value;
-    }
+/* API CONFIGURATION */
 
-    async function loadDocuments() {
-        const response = await fetch(uploadUrl);
+const uploadUrl = "/api/documents/list/";
+
+let selectedDocumentId = null;
+
+
+/* CSRF TOKEN */
+
+function getCsrfToken() {
+
+    return document.querySelector(
+        "[name=csrfmiddlewaretoken]"
+    ).value;
+
+}
+
+
+/* STATUS MESSAGE */
+
+function showStatus(elementId, message, type) {
+
+    const element = document.getElementById(elementId);
+
+    element.textContent = message;
+
+    element.className = "status-message " + type;
+
+}
+
+
+/* LOAD DOCUMENTS */
+
+async function loadDocuments() {
+
+    const list = document.getElementById("document-list");
+
+    list.innerHTML = `
+        <div class="empty-state">
+            Loading your documents...
+        </div>
+    `;
+
+    try {
+
+        const response = await fetch(uploadUrl, {
+            method: "GET",
+            credentials: "same-origin"
+        });
+
         const documents = await response.json();
 
-        const list = document.getElementById("document-list");
+        if (!response.ok) {
+
+            throw new Error(
+                documents.error || "Could not load documents."
+            );
+
+        }
+
+        if (!Array.isArray(documents)) {
+
+            throw new Error("Unexpected document data format.");
+
+        }
+
         list.replaceChildren();
 
-        if (!response.ok) {
-            list.textContent = documents.error || "Could not load documents.";
+        if (documents.length === 0) {
+
+            list.innerHTML = `
+                <div class="empty-state">
+                    <div style="font-size:32px;margin-bottom:12px;">
+                        📂
+                    </div>
+                    <strong>No Documents Yet</strong>
+                    <p style="margin:8px 0 0;">
+                        Upload your first PDF or TXT document
+                        to start using AI document analysis.
+                    </p>
+                </div>
+            `;
+
             return;
+
         }
 
-        if (documents.length === 0) {
-            list.textContent = "No documents uploaded yet.";
-            return;
-        }
 
         documents.forEach(documentItem => {
+
             const button = document.createElement("button");
+
             button.type = "button";
-            button.className = "btn btn-outline-primary me-2 mb-2";
-            button.textContent = documentItem.title;
+
+            button.className = "document-item";
+
+            if (
+                String(documentItem.id) === String(selectedDocumentId)
+            ) {
+
+                button.classList.add("active");
+
+            }
+
+
+            const icon = document.createElement("div");
+
+            icon.className = "document-file-icon";
+
+            icon.textContent = "PDF";
+
+
+            const title = document.createElement("div");
+
+            title.className = "document-title";
+
+            title.textContent = documentItem.title;
+
+
+            const subtitle = document.createElement("div");
+
+            subtitle.className = "document-subtitle";
+
+            subtitle.textContent = "Uploaded document";
+
+
+            const info = document.createElement("div");
+
+            info.className = "document-info";
+
+            info.appendChild(title);
+
+            info.appendChild(subtitle);
+
+
+            const check = document.createElement("span");
+
+            check.className = "document-check";
+
+            check.textContent = "✓";
+
+
+            button.appendChild(icon);
+
+            button.appendChild(info);
+
+            button.appendChild(check);
+
 
             button.addEventListener("click", () => {
+
                 selectedDocumentId = documentItem.id;
 
-                document.getElementById("selected-document").textContent =
-                    "Selected: " + documentItem.title;
+                document.querySelectorAll(".document-item").forEach(
+                    item => item.classList.remove("active")
+                );
 
-                document.getElementById("ask-button").disabled = false;
-                document.getElementById("answer").textContent = "";
+                button.classList.add("active");
+
+                document.getElementById(
+                    "selected-document"
+                ).textContent =
+                    "Selected Document: " + documentItem.title;
+
+                document.getElementById(
+                    "ask-button"
+                ).disabled = false;
+
+                document.getElementById(
+                    "answer"
+                ).classList.remove("visible");
+
             });
 
+
             list.appendChild(button);
+
         });
+
+    } catch (error) {
+
+        console.error(error);
+
+        list.innerHTML = `
+            <div class="empty-state">
+                Unable to load documents.
+                Please refresh the page and try again.
+            </div>
+        `;
+
     }
 
-    document.getElementById("upload-form").addEventListener(
-        "submit",
-        async event => {
-            event.preventDefault();
+}
 
-            const fileInput = document.getElementById("document-file");
-            const status = document.getElementById("upload-status");
 
-            if (!fileInput.files.length) {
-                status.textContent = "Please select a file.";
-                return;
-            }
+/* UPLOAD DOCUMENT */
 
-            const formData = new FormData();
-            formData.append("file", fileInput.files[0]);
-
-            status.textContent = "Uploading and reading document...";
-
-            try {
-                const response = await fetch(uploadUrl, {
-                    method: "POST",
-                    headers: {
-                        "X-CSRFToken": getCsrfToken()
-                    },
-                    body: formData
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    status.textContent = result.error || "Upload failed.";
-                    return;
-                }
-
-                status.textContent = result.message;
-                fileInput.value = "";
-
-                await loadDocuments();
-            } catch (error) {
-                status.textContent = "Could not connect to the server.";
-            }
-        }
-    );
-
-   
-document.getElementById("question-form").addEventListener(
+document.getElementById("upload-form").addEventListener(
     "submit",
-    async function (event) {
+    async function(event) {
+
         event.preventDefault();
 
-        if (!selectedDocumentId) {
-            document.getElementById("answer").textContent =
-                "Please select a document first.";
+        const fileInput = document.getElementById("document-file");
+
+        const uploadButton = document.getElementById("upload-button");
+
+        if (!fileInput.files.length) {
+
+            showStatus(
+                "upload-status",
+                "Please select a document.",
+                "error"
+            );
+
             return;
+
         }
 
-        const questionInput = document.getElementById("document-question");
-        const question = questionInput.value.trim();
-        const answer = document.getElementById("answer");
-        const askButton = document.getElementById("ask-button");
+        const file = fileInput.files[0];
 
-        if (!question) {
-            answer.textContent = "Please enter a question.";
+        const allowedExtensions = [".pdf", ".txt"];
+
+        const extension = file.name
+            .substring(file.name.lastIndexOf("."))
+            .toLowerCase();
+
+        if (!allowedExtensions.includes(extension)) {
+
+            showStatus(
+                "upload-status",
+                "Only PDF and TXT files are supported.",
+                "error"
+            );
+
             return;
+
         }
 
-        askButton.disabled = true;
-        answer.textContent = "AI is analyzing your document...";
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        uploadButton.disabled = true;
+
+        uploadButton.textContent = "Uploading...";
+
+        showStatus(
+            "upload-status",
+            "Uploading and reading your document...",
+            "loading"
+        );
+
 
         try {
-            const response = await fetch(
-                `/api/documents/${selectedDocumentId}/ask/`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": getCsrfToken()
-                    },
-                    body: JSON.stringify({ question: question })
-                }
-            );
+
+            const response = await fetch(uploadUrl, {
+
+                method: "POST",
+
+                headers: {
+                    "X-CSRFToken": getCsrfToken()
+                },
+
+                credentials: "same-origin",
+
+                body: formData
+
+            });
+
 
             const result = await response.json();
 
+
             if (!response.ok) {
-                answer.textContent =
-                    result.error || `Request failed (${response.status}).`;
-                return;
+
+                throw new Error(
+                    result.error || "Document upload failed."
+                );
+
             }
 
-            answer.textContent = result.answer || "No answer was returned.";
+
+            showStatus(
+                "upload-status",
+                result.message || "Document uploaded successfully!",
+                "success"
+            );
+
+            fileInput.value = "";
+
+            await loadDocuments();
+
+
         } catch (error) {
-            console.error("Document question error:", error);
-            answer.textContent =
-                "Could not connect to the server. Check the browser console.";
+
+            console.error(error);
+
+            showStatus(
+                "upload-status",
+                error.message || "Could not connect to the server.",
+                "error"
+            );
+
         } finally {
-            askButton.disabled = false;
+
+            uploadButton.disabled = false;
+
+            uploadButton.textContent = "↑ Upload Document";
+
         }
+
     }
+
 );
 
 
-    loadDocuments().catch(() => {
-        document.getElementById("document-list").textContent =
-            "Could not load documents.";
-    });
+/* ASK AI ABOUT DOCUMENT */
+
+document.getElementById("question-form").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        if (!selectedDocumentId) {
+
+            alert("Please select a document first.");
+
+            return;
+
+        }
+
+
+        const questionInput =
+            document.getElementById("document-question");
+
+        const question = questionInput.value.trim();
+
+        const answerBox =
+            document.getElementById("answer");
+
+        const answerContent =
+            document.getElementById("answer-content");
+
+        const askButton =
+            document.getElementById("ask-button");
+
+
+        if (!question) {
+
+            answerBox.classList.add("visible");
+
+            answerContent.textContent =
+                "Please enter a question.";
+
+            return;
+
+        }
+
+
+        askButton.disabled = true;
+
+        askButton.textContent = "Analyzing...";
+
+        answerBox.classList.add("visible");
+
+        answerContent.textContent =
+            "Your AI assistant is analyzing the document. Please wait...";
+
+
+        try {
+
+            const response = await fetch(
+                `/api/documents/${selectedDocumentId}/ask/`,
+                {
+
+                    method: "POST",
+
+                    credentials: "same-origin",
+
+                    headers: {
+
+                        "Content-Type": "application/json",
+
+                        "X-CSRFToken": getCsrfToken()
+
+                    },
+
+                    body: JSON.stringify({
+
+                        question: question
+
+                    })
+
+                }
+            );
+
+
+            const result = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.error ||
+                    `Request failed (${response.status}).`
+                );
+
+            }
+
+
+            answerContent.textContent =
+                result.answer || "No answer was returned.";
+
+
+        } catch (error) {
+
+            console.error("Document question error:", error);
+
+            answerContent.textContent =
+                error.message || "Could not connect to the server.";
+
+        } finally {
+
+            askButton.disabled = false;
+
+            askButton.textContent = "✦ Ask AI";
+
+        }
+
+    }
+
+);
+
+
+/* INITIALIZE */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadDocuments();
+
+});
+
 </script>
+
 </body>
 </html>

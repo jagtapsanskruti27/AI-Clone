@@ -1,0 +1,525 @@
+/* =========================================
+   DASHBOARD - LUXURY MINIMAL DESIGN
+   Forest Green + Warm Cream
+========================================= */
+
+.dashboard-container {
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 10px 5px 40px;
+    color: #263525;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+
+/* =========================================
+   WELCOME SECTION
+========================================= */
+
+.dashboard-header {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 205px;
+    padding: 38px 42px;
+
+    margin-bottom: 42px;
+
+    background: linear-gradient(
+        120deg,
+        #2D5A27 0%,
+        #416D38 65%,
+        #557C4D 100%
+    );
+
+    border-radius: 22px;
+
+    color: #ffffff;
+
+    box-shadow: 0 12px 30px rgba(45, 90, 39, 0.16);
+}
+
+.dashboard-header::before {
+    content: "";
+    position: absolute;
+
+    width: 300px;
+    height: 300px;
+
+    right: 80px;
+    top: -190px;
+
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 50%;
+}
+
+.dashboard-header::after {
+    content: "";
+    position: absolute;
+
+    width: 230px;
+    height: 230px;
+
+    right: -50px;
+    bottom: -160px;
+
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+}
+
+.welcome-content {
+    position: relative;
+    z-index: 2;
+}
+
+.welcome-label {
+    display: inline-block;
+
+    margin-bottom: 13px;
+
+    color: #DCE9D7;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 2px;
+}
+
+.dashboard-title {
+    margin: 0;
+
+    font-size: 32px;
+    font-weight: 700;
+
+    letter-spacing: -0.8px;
+
+    color: #ffffff;
+}
+
+.welcome-wave {
+    display: inline-block;
+    margin-left: 5px;
+}
+
+.dashboard-subtitle {
+    margin-top: 12px;
+    margin-bottom: 0;
+
+    color: #E5EDE2;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.welcome-decoration {
+    position: relative;
+    z-index: 2;
+
+    width: 100px;
+    height: 100px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 35px;
+
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 28px;
+
+    background: rgba(255,255,255,0.12);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    color: #F3E7CC;
+    font-size: 45px;
+}
+
+
+/* =========================================
+   SECTION HEADING
+========================================= */
+
+.dashboard-stats-section {
+    margin-bottom: 40px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    margin-bottom: 25px;
+}
+
+.section-eyebrow {
+    color: #789273;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    margin: 7px 0 5px;
+
+    color: #263525;
+
+    font-size: 23px;
+    font-weight: 700;
+
+    letter-spacing: -0.5px;
+}
+
+.section-heading p {
+    margin: 0;
+
+    color: #829080;
+
+    font-size: 13px;
+}
+
+.overview-badge {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 9px 14px;
+
+    border: 1px solid #DCE6D9;
+    border-radius: 30px;
+
+    background: #F0F5ED;
+
+    color: #416D38;
+
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.overview-badge i {
+    font-size: 7px;
+    color: #5F8C53;
+}
+
+
+/* =========================================
+   STATISTICS CARDS
+========================================= */
+
+.dashboard-stats {
+    margin-bottom: 20px;
+}
+
+.dashboard-card-link {
+    display: block;
+    height: 100%;
+
+    color: inherit;
+    text-decoration: none;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+
+    height: 100%;
+    min-height: 185px;
+
+    padding: 23px;
+
+    border: 1px solid rgba(150, 173, 144, 0.28);
+    border-radius: 18px;
+
+    background: rgba(255, 255, 255, 0.78);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow: 0 5px 18px rgba(45, 90, 39, 0.045);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.stat-card::after {
+    content: "";
+
+    position: absolute;
+
+    width: 110px;
+    height: 110px;
+
+    right: -55px;
+    bottom: -65px;
+
+    border-radius: 50%;
+
+    background: rgba(150, 173, 144, 0.10);
+
+    transition: transform 0.3s ease;
+}
+
+.dashboard-card-link:hover .stat-card {
+    transform: translateY(-6px);
+
+    border-color: #96AD90;
+
+    box-shadow: 0 14px 30px rgba(45, 90, 39, 0.12);
+}
+
+.dashboard-card-link:hover .stat-card::after {
+    transform: scale(1.5);
+}
+
+.dashboard-card-link:hover {
+    color: inherit;
+}
+
+
+/* Card Top */
+
+.stat-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 22px;
+}
+
+
+/* Icons */
+
+.stat-icon {
+    width: 47px;
+    height: 47px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 14px;
+
+    font-size: 21px;
+}
+
+.icon-green {
+    background: #E8F0E5;
+    color: #2D5A27;
+}
+
+.icon-sage {
+    background: #EDF3EB;
+    color: #66885F;
+}
+
+.icon-sand {
+    background: #F5EFE3;
+    color: #A78350;
+}
+
+
+/* Arrow */
+
+.stat-arrow {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #F3F6F0;
+
+    color: #6C8964;
+
+    font-size: 13px;
+
+    transition: all 0.3s ease;
+}
+
+.dashboard-card-link:hover .stat-arrow {
+    background: #2D5A27;
+    color: #ffffff;
+
+    transform: translate(2px, -2px);
+}
+
+
+/* Card Content */
+
+.stat-content {
+    position: relative;
+    z-index: 1;
+
+    min-width: 0;
+}
+
+.stat-content p {
+    margin: 0 0 5px;
+
+    color: #71806E;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-content h2 {
+    margin: 0 0 7px;
+
+    color: #263D25;
+
+    font-size: 29px;
+    font-weight: 750;
+
+    letter-spacing: -1px;
+}
+
+.stat-content span {
+    color: #9AA695;
+
+    font-size: 11px;
+}
+
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.dashboard-card-link:focus-visible {
+    outline: 3px solid #96AD90;
+    outline-offset: 5px;
+    border-radius: 18px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 992px) {
+
+    .dashboard-header {
+        padding: 32px;
+    }
+
+    .dashboard-title {
+        font-size: 28px;
+    }
+
+    .welcome-decoration {
+        margin-right: 10px;
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .dashboard-container {
+        padding: 5px 0 30px;
+    }
+
+    .dashboard-header {
+        min-height: 180px;
+        padding: 28px 24px;
+
+        margin-bottom: 32px;
+    }
+
+    .dashboard-title {
+        font-size: 25px;
+    }
+
+    .dashboard-subtitle {
+        font-size: 13px;
+        max-width: 450px;
+    }
+
+    .welcome-decoration {
+        width: 65px;
+        height: 65px;
+
+        margin-right: 0;
+
+        font-size: 30px;
+        border-radius: 20px;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+    }
+
+    .stat-card {
+        min-height: 175px;
+        padding: 20px;
+    }
+
+}
+
+
+@media (max-width: 576px) {
+
+    .dashboard-header {
+        min-height: 175px;
+
+        padding: 25px 20px;
+
+        border-radius: 17px;
+    }
+
+    .dashboard-title {
+        font-size: 22px;
+        line-height: 1.4;
+    }
+
+    .welcome-label {
+        font-size: 9px;
+    }
+
+    .dashboard-subtitle {
+        font-size: 12px;
+    }
+
+    .welcome-decoration {
+        display: none;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-heading h2 {
+        font-size: 20px;
+    }
+
+    .overview-badge {
+        padding: 7px 11px;
+    }
+
+    .stat-card {
+        min-height: 165px;
+        padding: 19px;
+        border-radius: 15px;
+    }
+
+    .stat-content h2 {
+        font-size: 26px;
+    }
+
+}
