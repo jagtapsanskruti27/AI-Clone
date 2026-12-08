@@ -166,11 +166,12 @@ def conversation_messages(request, conversation_id):
     return Response(serializer.data)
 
 
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def send_message(request, conversation_id):
 
-    # Find the conversation belonging to the logged-in user
+    # Find conversation belonging to logged-in user
     try:
         conversation = Conversation.objects.get(
             id=conversation_id,
@@ -183,8 +184,9 @@ def send_message(request, conversation_id):
         )
 
     # Get message from request
-        content = request.data.get("content", "")
+    content = request.data.get("content", "")
 
+    # Validate message
     if not isinstance(content, str):
         return Response(
             {"error": "Message must be text."},
@@ -213,18 +215,19 @@ def send_message(request, conversation_id):
         content=content
     )
 
-        # Detect and save useful long-term information.
+    # Detect and save useful long-term information
     save_detected_memory(request.user, content)
 
-    # Get all messages from this conversation
+    # Get relevant memories
+    relevant_memories = get_relevant_memories(
+        request.user,
+        content
+    )
+
+    # Get all messages from conversation
     conversation_messages = Message.objects.filter(
         conversation=conversation
     ).order_by("created_at")
-
-    relevant_memories = get_relevant_memories(
-    request.user,
-    content
-)
 
     # Convert database messages into AI conversation format
     messages = []
@@ -244,15 +247,17 @@ def send_message(request, conversation_id):
     # Generate AI response
     try:
         ai_response = generate_ai_response(
-    messages,
-    relevant_memories,
-    user=request.user
-)
+            messages,
+            relevant_memories,
+            user=request.user
+        )
+
     except Exception as e:
         print("AI ERROR:", str(e))
+
         return Response(
             {
-                 "error": "AI service is currently unavailable. Please try again."
+                "error": "AI service is currently unavailable. Please try again."
             },
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
@@ -264,19 +269,21 @@ def send_message(request, conversation_id):
         message_type="assistant",
         content=ai_response
     )
-   # Create notification
+
+    # Create notification
     create_notification(
-    user=request.user,
-    title="AI response received",
-    message="Your AI assistant has replied to your message.",
-    notification_type="chat",
-)
+        user=request.user,
+        title="AI response received",
+        message="Your AI assistant has replied to your message.",
+        notification_type="chat",
+    )
 
     # Return AI response to frontend
     return Response(
         MessageSerializer(assistant_message).data,
         status=status.HTTP_201_CREATED
     )
+
 
 @api_view(["DELETE"])
 @permission_classes([IsAuthenticated])
